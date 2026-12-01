@@ -1,4 +1,8 @@
-"""Download immutable upstream ESCI files and verify Git LFS SHA-256 hashes."""
+"""download_esci.py fetches and verifies the pinned upstream ESCI files.
+
+It writes the raw Parquet files, query-source CSV, and provenance manifest
+under data/raw/. validate_esci.py uses those files to build the samples.
+"""
 import hashlib
 import json
 from pathlib import Path
@@ -22,6 +26,7 @@ def main():
             content = response.read()
         expected = None
         size = len(content)
+        # A Git LFS pointer gives us the checksum and size of the actual file.
         if content.startswith(b'version https://git-lfs.github.com/spec/v1'):
             fields = dict(line.split(' ', 1) for line in content.decode().splitlines())
             expected = fields['oid'].split(':')[1]

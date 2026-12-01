@@ -1,3 +1,4 @@
+# .gitignore keeps the local environment, datasets, and Python caches out of Git.
 .venv/
 data/
 __pycache__/

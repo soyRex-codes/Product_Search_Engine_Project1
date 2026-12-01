@@ -1,8 +1,22 @@
 # Product Search Engine Project
 
-ESCI data feasibility checks for the planned hybrid product search and reranking study.
+This README explains how the ESCI data pipeline, shared BM25 baseline, and local catalog demo fit together. It also gives setup commands and the ranking format for Parts B and C.
 
-## Run
+## Repository guide
+
+| File | Responsibility |
+|---|---|
+| `scripts/download_esci.py` | Downloads and verifies the pinned raw dataset. |
+| `scripts/validate_esci.py` | Checks the raw data and writes the fixed development and evaluation samples. |
+| `scripts/verify_prepared.py` | Independently checks the exported rows against the raw data. |
+| `product_search/esci.py` | Reads prepared product text and candidate pools for the rankers. |
+| `product_search/bm25.py` | Tokenizes text, builds the shared inverted index, and scores and orders products. |
+| `product_search/__main__.py` | Runs the development baseline, exports rankings, or starts the demo. |
+| `product_search/demo.py`, `product_search/static/` | Serve the demo's form, ranked products, and ranking time. |
+| `tests/test_bm25.py`, `tests/test_integration.py` | Check scoring, prepared-data loading, and the demo. |
+| `reports/bm25_demo_plan.md` | Records the scope, decisions, and verification for Part A. |
+
+## Prepare the data
 
 Python 3.11+ recommended (tested with Python 3.14.4 on macOS ARM64).
 
@@ -28,6 +42,48 @@ Outputs:
 
 Query selection uses a deterministic seeded hash ordering (seed 42). Product text combines the title with the first 1,000 bullet-point characters. Missing bullet points become empty strings. All original candidate labels are retained for evaluation; only `query` and `product_text` should enter model scoring. Keep evaluation queries out of tuning. The validation script uses development queries only for its BM25 smoke check.
 
+## Run the BM25 baseline and search demo
+
+With the virtual environment activated and the prepared Parquet files in `data/prepared/`:
+
+```bash
+python -m unittest discover -s tests -v
+python -m product_search baseline
+python -m product_search demo
+```
+
+Open [the local search demo](http://127.0.0.1:8000/). It searches the distinct development products and shows the first 20 lexical matches with server-side ranking time. Try `brother tn850 toner`, `asus x55c charger`, or `iphone 11 pro leather case`. Use `--data-dir` before the subcommand to point to another prepared-data folder or `demo --port 8001` to change the port.
+
+The baseline command builds one index from the distinct products in both prepared samples and ranks all supplied candidates for the 250 development queries. The command measures query preprocessing, scoring, sorting, and ranked-list construction. Index load and build time are reported separately. The development command reads no judgments and runs no held-out queries. To export rankings, run `python -m product_search baseline --output data/development-rankings.jsonl` with a new output path. Each JSONL record contains a query ID, query text, ranking time, and ordered product IDs and scores.
+
+### Integrate BM25 into the benchmark
+
+```python
+from pathlib import Path
+
+from product_search.esci import build_benchmark_index, load_query_pools
+
+prepared = Path("data/prepared")
+index = build_benchmark_index(prepared)
+for pool in load_query_pools(prepared / "development.parquet"):
+    ranking = index.rank_candidates(pool.query, pool.candidate_ids)
+    # Each result has product_id and score. The list is already ranked.
+```
+
+The shared index uses positive Okapi IDF, `k1=1.5`, and `b=0.75`. It tokenizes query and product text consistently, retaining model codes such as `HP67` and `SM-G991B`, and numeric specifications such as `2.5mm`. Candidate ranking includes products with score zero and breaks ties by product ID. The demo builds its own development-catalog index and returns matching products only.
+
+### Team handoff
+
+- **Ranking format.** The current export is JSONL with one line per `query_id`. `ranking` is in rank order, with the first entry at rank 1. An example record is shown below. Parts B and C can use this structure to compare configurations and join results to judgments by query and product ID.
+- **Prepared inputs.** Use `data/prepared/development.parquet` for the 250 development queries and `data/prepared/evaluation.parquet` for the 1,000 held-out queries. `product_text` supplies the text for all rankers. Keep `esci_label` in the evaluator. Use `build_benchmark_index()` to derive BM25 collection statistics from both files.
+- **Benchmark machine.** The team still needs to agree on one machine for the five-config comparison. Record its OS, hardware, model device, and batching settings with the results. Time each configuration after warm-up, one query at a time, with offline preparation timed separately.
+
+```json
+{"query_id":42,"query":"hp67 cartridge","elapsed_ms":0.023,"ranking":[{"product_id":"example-a","score":4.2},{"product_id":"example-b","score":0.0}]}
+```
+
+See the [Part A implementation plan](reports/bm25_demo_plan.md).
+
 ## Load prepared data
 
 ```python
@@ -38,6 +94,6 @@ data = con.read_parquet('data/prepared/development.parquet')
 print(data.project('query_id, query, product_id, product_text, esci_label').limit(5))
 ```
 
-The smoke check validates data-to-ranking execution. It uses pool-local BM25 statistics and does not implement the proposal's shared inverted index, dense encoder, fusion, or cross-encoder. Its timing excludes preprocessing and model inference and must not be reported as end-to-end query latency.
+The original smoke check in `validate_esci.py` uses per-query candidate statistics. Use `python -m product_search baseline` to run the shared-index baseline described in Report 1.
 
 Upstream dataset: https://github.com/amazon-science/esci-data. Retain upstream attribution and consult its LICENSE and NOTICE when redistributing data.

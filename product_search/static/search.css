@@ -1,0 +1,72 @@
+/* search.css styles the search form and results rendered by demo.py.
+   The rules below cover the page layout, result cards, and narrow screens. */
+:root {
+  color-scheme: light;
+  font-family: "Avenir Next", Avenir, system-ui, sans-serif;
+  color: #15312b;
+  background: #f4f6f2;
+  --muted: #4c665d;
+  --border: #cfdbd3;
+  --accent: #00624f;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); }
+.shell { width: min(calc(100% - 2.5rem), 66rem); margin-inline: auto; }
+.site-header { background: #12362e; color: #c5e1d4; }
+.header-content {
+  min-height: 3.75rem;
+  display: flex;
+  gap: .5rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-block: .75rem;
+  font-size: .875rem;
+}
+.wordmark { color: #fff; font-weight: 750; text-decoration: none; letter-spacing: -.02em; }
+main { padding-block: 2.25rem 4rem; }
+.search { padding: clamp(1.35rem, 4vw, 3rem); border: 1px solid #cdddce; border-radius: 1.1rem; background: #e7efe7; }
+h1 { margin: 0 0 1.15rem; font-size: clamp(1.85rem, 4.25vw, 3.3rem); line-height: 1.1; letter-spacing: -.045em; }
+label { display: block; margin-bottom: .45rem; font-weight: 650; font-size: .9rem; }
+.search-input { display: flex; gap: .6rem; align-items: stretch; }
+input, button { min-height: 3.1rem; border-radius: .55rem; font: inherit; }
+input { flex: 1; min-width: 0; padding: .6rem .85rem; background: white; border: 1px solid #91aa9d; color: inherit; }
+button { padding: .6rem 1.3rem; border: 1px solid var(--accent); background: var(--accent); color: white; font-weight: 700; cursor: pointer; }
+button:hover { background: #004f40; }
+:focus-visible { outline: 3px solid #046f5b; outline-offset: 3px; }
+.site-header :focus-visible { outline-color: #a9e5c8; }
+.examples { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; color: var(--muted); font-size: .85rem; }
+.examples a { min-height: 2rem; display: inline-flex; align-items: center; padding: .25rem .6rem; border: 1px solid #adc8b9; border-radius: .35rem; text-decoration: none; background: #f6faf6; }
+.examples a:hover { text-decoration: underline; }
+.results { margin-top: 2rem; }
+.results-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: .8rem; }
+.results-heading h2, .results-heading p { margin: 0; }
+h2 { font-size: 1.3rem; letter-spacing: -.015em; }
+.results-heading p { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.metric { color: #155447; }
+.products { margin: 0; padding: .15rem 0 .15rem 2.2rem; border: 1px solid var(--border); border-radius: .8rem; background: #fff; }
+.product { position: relative; padding: 1rem 5.9rem 1rem .25rem; margin-right: 1rem; }
+.product + .product { border-top: 1px solid #e4eae4; }
+.product::marker { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.product-content { min-width: 0; overflow-wrap: anywhere; }
+h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.snippet { margin: .35rem 0 0; font-size: .9rem; line-height: 1.5; color: var(--muted); }
+.product-id { margin: .45rem 0 0; font-size: .76rem; color: var(--muted); }
+.product-id span { margin-left: .2rem; font-family: ui-monospace, monospace; }
+.score { position: absolute; right: 0; top: 1rem; margin: 0; padding: .28rem .42rem; border-radius: .3rem; color: #124b3e; background: #edf4ee; font-size: .75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.score span { font-weight: 700; }
+.empty { margin: 0; padding: 1.1rem 1.25rem; border: 1px solid var(--border); border-radius: .65rem; background: white; }
+
+/* On narrow screens, place the score below the product text. */
+@media (max-width: 35rem) {
+  .shell { width: min(calc(100% - 1.4rem), 66rem); }
+  main { padding-top: 1.1rem; }
+  .product { padding-right: 0; }
+  .score { position: static; display: inline-block; margin-top: .4rem; }
+}
+
+@media (max-width: 23rem) {
+  .search-input { flex-direction: column; }
+}
