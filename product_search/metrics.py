@@ -23,3 +23,30 @@ def dcg(labels, k=10):
         score += gain / math.log2(i + 2)
 
     return score
+
+
+"""very similar to dcg, but we normalize the score by the ideal dcg to get a value between 0 and 1. 
+        it is very important metric because it allows us to compare the performance of different ranking algorithms on the same dataset. 
+        it is going to be very crucial for us to evaluate the performance of our ranking algorithms and to make sure that we are making
+        progress towards our goal of improving the relevance of our search results."""
+        
+def ndcg(labels, k=10):
+    """this function calculates normalized discounted cumulative gain."""
+
+    # Calculate the score of the returned ranking
+    actual_dcg = dcg(labels, k)
+
+    # Sort labels by relevance to get the ideal ranking
+    ideal_labels = sorted(
+        labels,
+        key=lambda label: GAINS[label],
+        reverse=True
+    )
+
+    ideal_dcg = dcg(ideal_labels, k)
+
+    # Avoid division by zero
+    if ideal_dcg == 0:
+        return 0.0
+
+    return actual_dcg / ideal_dcg
