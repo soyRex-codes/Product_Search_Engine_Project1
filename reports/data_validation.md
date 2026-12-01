@@ -1,5 +1,7 @@
 # ESCI data feasibility results
 
+This report records the data audit behind the two prepared Parquet samples that the rankers and evaluation runner use.
+
 **Decision: the downloaded data is usable for the proposed supplied-candidate product-ranking experiment.** Loading, joins, sample preparation, and a development-only lexical ranking smoke check all passed. Dense encoder and cross-encoder inference, memory usage, and response-time feasibility remain untested.
 
 ## Measured results

@@ -1,1 +1,2 @@
+# requirements-data.txt pins DuckDB for ESCI preparation and Parquet loading.
 duckdb==2.0.0

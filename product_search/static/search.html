@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- search.html contains the catalog search form and result placeholder.
+     demo.py fills the page, and search.css supplies its layout and styles. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Search | ESCI Catalog</title>
+  <link rel="stylesheet" href="/search.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-content">
+      <a href="/" class="wordmark">Product Search</a>
+      <span>ESCI catalog · $catalog_size products</span>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="search" aria-labelledby="search-heading">
+      <h1 id="search-heading">Search the catalog</h1>
+      <form action="/" method="get" role="search">
+        <label for="query">Product name or model number</label>
+        <div class="search-input">
+          <input type="search" name="q" id="query" value="$query" placeholder="e.g. Brother TN850 toner" maxlength="200" required>
+          <button type="submit">Search</button>
+        </div>
+      </form>
+      <div class="examples">
+        <span>Try</span>
+        <a href="/?q=brother+tn850+toner">Brother TN850 toner</a>
+        <a href="/?q=asus+x55c+charger">ASUS X55C charger</a>
+        <a href="/?q=iphone+11+pro+leather+case">iPhone 11 Pro leather case</a>
+      </div>
+    </section>
+    $results
+  </main>
+</body>
+</html>

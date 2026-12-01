@@ -1,6 +1,8 @@
-"""Audit full ESCI files, export proposal samples, and smoke-test text scoring.
+"""validate_esci.py audits the downloaded ESCI files and exports fixed samples.
 
-Run from any directory. Only development queries are used for the scoring check.
+It joins queries to products, prepares the indexing text, and writes the
+development and evaluation Parquet files used by product_search/esci.py.
+Its feasibility scoring check ranks development queries with per-pool statistics.
 """
 import json
 import math
@@ -47,6 +49,7 @@ def main():
     checks['query_texts_across_splits'] = scalar("SELECT count(*) FROM (SELECT lower(trim(query)) FROM task1 GROUP BY 1 HAVING count(DISTINCT split)>1)")
     checks['inconsistent_query_text'] = scalar('SELECT count(*) FROM (SELECT query_id FROM task1 GROUP BY 1 HAVING count(DISTINCT query)>1)')
     checks['unmatched_products_all_examples'] = scalar('SELECT count(*) FROM examples e ANTI JOIN products p USING(product_id, product_locale)')
+    # Join on both keys because the same product can have metadata in multiple locales.
     con.execute('CREATE TABLE joined AS SELECT e.*, p.product_title,p.product_bullet_point,p.product_description,p.product_brand,p.product_color FROM task1 e LEFT JOIN products p USING(product_id,product_locale)')
     checks['join_row_count_difference'] = scalar('SELECT (SELECT count(*) FROM joined)-(SELECT count(*) FROM task1)')
     report['checks'] = checks
