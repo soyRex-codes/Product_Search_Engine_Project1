@@ -1,8 +1,8 @@
 {
   "environment": {
-    "python": "3.14.4",
+    "python": "3.12.16",
     "duckdb": "2.0.0",
-    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
+    "platform": "macOS-26.6.2-arm64-arm-64bit"
   },
   "source": {
     "repository": "https://github.com/amazon-science/esci-data",
@@ -342,8 +342,8 @@
     "queries": 250,
     "queries_with_positive_gain": 250,
     "mean_ndcg_at_10": 0.7034254138928783,
-    "median_scoring_ms": 0.032687472412362695,
+    "median_scoring_ms": 0.03137499879812822,
     "latency_scope": "Only BM25 scoring and sorting; excludes tokenization, indexing, model inference and I/O"
   },
-  "elapsed_seconds": 6.7360200000111945
+  "elapsed_seconds": 7.077884999998787
 }
