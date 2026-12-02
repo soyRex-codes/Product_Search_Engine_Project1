@@ -50,3 +50,17 @@ def ndcg(labels, k=10):
         return 0.0
 
     return actual_dcg / ideal_dcg
+
+# we can also calculate precision at k, which is the fraction of relevant items in the top k results. 
+# this is very important metric because it allows us to evaluate the performance of our ranking algorithms 
+# and to make sure that we are making progress towards our goal of improving the relevance of our search results.
+
+def precision_at_k(labels, k=5):
+    """Calculate the fraction of exact matches in the top k results."""
+
+    if k <= 0:
+        return 0.0
+
+    exact_matches = labels[:k].count("E")
+
+    return exact_matches / k
