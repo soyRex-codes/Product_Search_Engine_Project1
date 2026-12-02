@@ -64,3 +64,20 @@ def precision_at_k(labels, k=5):
     exact_matches = labels[:k].count("E")
 
     return exact_matches / k
+
+# Recall at k is a metric that measures the fraction of relevant items that are retrieved in the top k results.
+def recall_at_k(labels, k=10):
+    """ this will help us calculate the fraction of exact matches retrieved in the top k."""
+
+    total_exact = labels.count("E")
+
+    # Avoid division by zero
+    if total_exact == 0:
+        return 0.0
+
+    if k <= 0:
+        return 0.0
+
+    retrieved_exact = labels[:k].count("E")
+
+    return retrieved_exact / total_exact
