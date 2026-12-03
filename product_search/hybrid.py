@@ -1,8 +1,4 @@
-"""Combine the BM25 and dense rankings for one query using reciprocal rank fusion.
-
-Both lists should contain the same products, ordered from best to worst.
-The result gives each product a new score based on its position in both lists.
-"""
+"""Combine BM25 and dense rankings for judged pools or full-catalog retrieval."""
 
 from math import isfinite
 
@@ -13,6 +9,20 @@ def reciprocal_rank_fusion(
     bm25_ranking: list[RankedProduct], dense_ranking: list[RankedProduct], c: float
 ) -> list[RankedProduct]:
     """Return the combined ranking using the supplied fusion constant c."""
+    combined = _combine(bm25_ranking, dense_ranking, c)
+    if len(bm25_ranking) != len(combined) or len(dense_ranking) != len(combined):
+        raise ValueError("Both rankings must contain the same products.")
+    return combined
+
+
+def fuse_retrieved(bm25_ranking, dense_ranking, *, c, limit):
+    """Fuse independently retrieved lists and keep the highest scoring products."""
+    if limit < 0:
+        raise ValueError("The final cutoff must be nonnegative.")
+    return _combine(bm25_ranking, dense_ranking, c)[:limit]
+
+
+def _combine(bm25_ranking, dense_ranking, c):
     if not isfinite(c) or c < 0:
         raise ValueError("The fusion constant must be finite and nonnegative.")
 
@@ -28,10 +38,6 @@ def reciprocal_rank_fusion(
 
             # Rank 1 contributes the most. Add the contribution from each list.
             scores[product_id] = scores.get(product_id, 0.0) + 1 / (c + rank)
-
-    # Each list has unique IDs, so both must cover every ID in the combined set.
-    if len(bm25_ranking) != len(scores) or len(dense_ranking) != len(scores):
-        raise ValueError("Both rankings must contain the same products.")
 
     combined = [RankedProduct(product_id, score) for product_id, score in scores.items()]
     # Sort by highest score first, then by product ID when scores tie.
