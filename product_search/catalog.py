@@ -65,15 +65,17 @@ def main():
         ])
     model = SentenceTransformer(checkpoint, device="cpu")
     model_ready = perf_counter()
-    dense = DenseIndex(model, products, batch_size=16)
+    dense = DenseIndex(model, products, batch_size=16, cache_dir=prepared.parent / "embedding-cache",
+                       model_key=f"{MODEL}@{REVISION}")
     ready = perf_counter()
 
     setup = {
         "catalog_size": len(products), "model": MODEL, "revision": REVISION,
         "device": "cpu", "platform": platform.platform(), "batch_size": 16,
-        "k": args.k, "c": args.c,
+        "k": args.k, "c": args.c, "embedding_cache_hit": dense.cache_hit,
         "setup_seconds": {"catalog_load": loaded - start, "bm25_index": indexed - loaded,
-                          "model_load": model_ready - indexed, "product_encoding": ready - model_ready},
+                          "model_load": model_ready - indexed, "product_encoding": dense.encoding_seconds,
+                          "embedding_cache_overhead": ready - model_ready - dense.encoding_seconds},
     }
     # Warm up both retrieval methods before recording response times.
     search_catalog("laptop charger", bm25, dense, args.k, args.c)

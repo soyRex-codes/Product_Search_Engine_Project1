@@ -4,11 +4,18 @@ Build the index once from the products you want to search. Each query then
 can reuse the product vectors already in memory.
 """
 
+import hashlib
+import json
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from time import perf_counter
+from zipfile import BadZipFile
+
 from .bm25 import RankedProduct
 
 
 class DenseIndex:
-    def __init__(self, model, products, batch_size=16):
+    def __init__(self, model, products, batch_size=16, *, cache_dir=None, model_key=None):
         self.model = model
         self.product_rows = {}
         texts = []
@@ -20,11 +27,51 @@ class DenseIndex:
         if not texts:
             raise ValueError("At least one product is required.")
 
+        self.cache_hit = False
+        self.encoding_seconds = 0.0
+        if cache_dir is not None:
+            import numpy as np
+
+            if not model_key:
+                raise ValueError("Supply the model name and revision when caching embeddings.")
+            # Include row order so a saved vector always maps to the right product.
+            fingerprint = hashlib.sha256()
+            header = json.dumps(("normalized-v1", model_key), ensure_ascii=False)
+            fingerprint.update((header + "\n").encode("utf-8"))
+            for record in zip(self.product_rows, texts):
+                fingerprint.update(json.dumps(record, ensure_ascii=False).encode("utf-8"))
+                fingerprint.update(b"\n")
+            cache_dir = Path(cache_dir)
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            path = cache_dir / (fingerprint.hexdigest() + ".npz")
+            try:
+                with np.load(path, allow_pickle=False) as saved:
+                    vectors = saved["embeddings"]
+                if vectors.shape == (len(texts), model.get_embedding_dimension()):
+                    self.embeddings = vectors
+                    self.cache_hit = True
+                    return
+            except (FileNotFoundError, ValueError, EOFError, KeyError, BadZipFile):
+                pass  # A missing or damaged cache can be rebuilt from the catalog.
+
+        start = perf_counter()
         # Row i holds the vector for the product whose text was at position i.
         self.embeddings = model.encode(
             texts, batch_size=batch_size, normalize_embeddings=True,
             convert_to_numpy=True, show_progress_bar=False,
         )
+
+        self.encoding_seconds = perf_counter() - start
+        if cache_dir is not None:
+            # Publish the complete file in one rename so other runs can read it safely.
+            with NamedTemporaryFile(dir=cache_dir, delete=False) as temp:
+                temporary = Path(temp.name)
+            try:
+                with temporary.open("wb") as stream:
+                    np.savez(stream, embeddings=self.embeddings)
+                temporary.replace(path)
+            finally:
+                temporary.unlink(missing_ok=True)
 
     def rank_candidates(self, query, candidate_ids):
         """Return all supplied products, ordered by cosine similarity."""
