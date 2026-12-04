@@ -9,11 +9,18 @@ This README explains how the ESCI data pipeline, shared BM25 baseline, and local
 | `scripts/download_esci.py` | Downloads and verifies the pinned raw dataset. |
 | `scripts/validate_esci.py` | Checks the raw data and writes the fixed development and evaluation samples. |
 | `scripts/verify_prepared.py` | Independently checks the exported rows against the raw data. |
+| `scripts/inspect_search.py` | Walks through the ASUS charger query in Spyder, from judged product text to full-catalog rankings. |
 | `product_search/esci.py` | Reads prepared product text and candidate pools for the rankers. |
 | `product_search/bm25.py` | Tokenizes text, builds the shared inverted index, and scores and orders products. |
+| `product_search/dense.py` | Caches product embeddings and ranks supplied candidates or the full catalog by cosine similarity. |
+| `product_search/hybrid.py` | Combines BM25 and dense rankings with reciprocal rank fusion, either for a shared candidate pool or for independently retrieved lists. |
+| `product_search/catalog.py` | Runs all three catalog searches and exports ranked product IDs, setup times, and query timings. |
 | `product_search/__main__.py` | Runs the development baseline, exports rankings, or starts the demo. |
 | `product_search/demo.py`, `product_search/static/` | Serve the demo's form, ranked products, and ranking time. |
 | `tests/test_bm25.py`, `tests/test_integration.py` | Check scoring, prepared-data loading, and the demo. |
+| `tests/test_dense_cache.py` | Checks cache reuse, rebuilding after catalog or model changes, and recovery from damaged files. |
+| `tests/test_dense_smoke.py` | Checks candidate ranking and top-five retrieval on the 16-product ASUS charger sample. |
+| `tests/test_catalog_fusion.py` | Checks how fusion handles overlapping rankings, ties, empty lists, and the final cutoff. |
 | `reports/bm25_demo_plan.md` | Records the scope, decisions, and verification for Part A. |
 
 ## Prepare the data
@@ -97,3 +104,43 @@ print(data.project('query_id, query, product_id, product_text, esci_label').limi
 The original smoke check in `validate_esci.py` uses per-query candidate statistics. Use `python -m product_search baseline` to run the shared-index baseline described in Report 1.
 
 Upstream dataset: https://github.com/amazon-science/esci-data. Retain upstream attribution and consult its LICENSE and NOTICE when redistributing data.
+
+## Search the full project catalog
+
+Run from the repository root with the project environment active:
+
+```bash
+python -m pip install sentence-transformers==6.3.0
+python -m product_search.catalog "asus x55c charger" "brother tn850 toner" "iphone 11 pro leather case" --output data/catalog-smoke.jsonl
+```
+
+Use a new output filename for each run. The catalog contains distinct US products
+from the prepared development and evaluation files. Both indexes receive the same
+products. Searches receive only query text. BM25 returns up to 100 matching
+products. Dense search ranks the catalog by cosine similarity using normalized
+all-MiniLM-L6-v2 vectors. Hybrid takes the union of the two top-100 lists and
+returns up to 100 products by reciprocal rank fusion. A missing rank contributes
+zero. Product ID breaks score ties. Use `--k` to change the input and output
+depth together and `--c` to change the fusion constant (smoke-test default 60).
+
+Each JSONL line contains the query, ordered product ID lists under
+`rankings.bm25`, `rankings.dense`, and `rankings.hybrid` (first ID is rank 1),
+and independent per-system `latency_ms`. Hybrid time includes both searches and
+fusion. The repeated `run` metadata records the model revision, CPU, batch size,
+settings, and one-time setup durations in seconds. Do not sum repeated setup times.
+Each invocation builds the indexes once, warms up, and then processes the queries
+one at a time. The first run saves product embeddings under `data/embedding-cache/`. Later runs
+reuse them when the model revision, ordered product IDs, and product text match.
+The JSONL run metadata records `embedding_cache_hit`, product encoding time
+(zero on a hit), and cache overhead separately from query timings.
+Catalog products outside a query's judged pool have unknown relevance.
+
+## Inspect one query in Spyder
+
+Run the catalog search above once to prepare the model and product embeddings.
+In Spyder, select the project interpreter, set the working directory to the
+repository root, and open `scripts/inspect_search.py`. Run its five cells in
+order. In Variable Explorer, open `candidate_table` for the 16 judged products,
+`ranking_table` to compare BM25, dense, and hybrid ranks, and `catalog_table`
+to see the full-catalog hybrid results for the same query. To print the
+walkthrough in Terminal, run `python scripts/inspect_search.py`.
