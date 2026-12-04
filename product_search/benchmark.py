@@ -113,6 +113,45 @@ def run_bm25_benchmark(data_dir, split="development", k=10):
     return results
 
 
+def summarize_results(results):
+    """ this will help calculate average relevance metrics and latency."""
+
+    if not results:
+        raise ValueError("No benchmark results available")
+
+    latencies = sorted(
+        result["latency_ms"] for result in results
+    )
+
+    # Exclude queries without exact matches from average recall
+    recall_scores = [
+        result["recall_at_k"]
+        for result in results
+        if result["total_exact"] > 0
+    ]
+
+    return {
+        "queries": len(results),
+
+        "mean_ndcg_at_10": mean(
+            result["ndcg_at_10"] for result in results
+        ),
+
+        "mean_precision_at_5": mean(
+            result["precision_at_5"] for result in results
+        ),
+
+        "mean_recall_at_k": mean(recall_scores)
+        if recall_scores else None,
+
+        "median_latency_ms": median(latencies),
+
+        "p95_latency_ms": latencies[
+            ceil(len(latencies) * 0.95) - 1
+        ]
+    }
+
+
 def test_single_query():
     """this function evaluates BM25 on the first development query."""
 
