@@ -89,6 +89,34 @@ def summarize(key, rows, scope):
     return report
 
 
+def prepare_indexes(prepared):
+    """Build the shared catalog indexes, load both models, and record offline costs."""
+    start = perf_counter()
+    products = load_products(prepared / "development.parquet", prepared / "evaluation.parquet")
+    loaded = perf_counter()
+    bm25 = BM25Index(products)
+    indexed = perf_counter()
+    encoder = SentenceTransformer(snapshot_download(MODEL, revision=REVISION), device="cpu")
+    dense = DenseIndex(encoder, products, batch_size=16, cache_dir=ROOT / "data/embedding-cache",
+                       model_key=f"{MODEL}@{REVISION}")
+    dense_ready = perf_counter()
+    model = CrossEncoder(CROSS_MODEL, revision=CROSS_REV, device="cpu",
+                         cache_folder=str(ROOT / "data/model-cache"), model_kwargs={"disable_mmap": True})
+    indexes = bm25, dense, model
+    setup = dict(catalog_load=loaded-start, bm25_build=indexed-loaded,
+                 dense_setup=dense_ready-indexed, product_encoding=dense.encoding_seconds,
+                 cross_encoder_load=perf_counter()-dense_ready)
+    metadata = dict(offline_seconds=setup,
+                  product_count=len(products), embedding_cache_hit=dense.cache_hit,
+                  device="cpu", torch_threads=torch.get_num_threads(), platform=platform.platform(),
+                  hardware=platform.machine(), python=platform.python_version(),
+                  versions={p:version(p) for p in ("torch","sentence-transformers","duckdb","numpy")},
+                  dense_model=MODEL, dense_revision=REVISION, dense_batch_size=16,
+                  cross_model=CROSS_MODEL, cross_revision=CROSS_REV, cross_batch_size=3,
+                  bm25_k1=1.5, bm25_b=0.75, order_seed=42)
+    return indexes, metadata
+
+
 def main():
     """Prepare the catalog once, tune fusion first, then compare both shortlist sizes."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -104,21 +132,7 @@ def main():
     dev = prepared / "development.parquet"
     pools = load_query_pools(dev)[:args.limit]
     judgments = load_judgments(dev)
-    start = perf_counter()
-    products = load_products(dev, prepared / "evaluation.parquet")
-    loaded = perf_counter()
-    bm25 = BM25Index(products)
-    indexed = perf_counter()
-    encoder = SentenceTransformer(snapshot_download(MODEL, revision=REVISION), device="cpu")
-    dense = DenseIndex(encoder, products, batch_size=16, cache_dir=ROOT / "data/embedding-cache",
-                       model_key=f"{MODEL}@{REVISION}")
-    dense_ready = perf_counter()
-    model = CrossEncoder(CROSS_MODEL, revision=CROSS_REV, device="cpu",
-                         cache_folder=str(ROOT / "data/model-cache"), model_kwargs={"disable_mmap": True})
-    indexes = bm25, dense, model
-    setup = dict(catalog_load=loaded-start, bm25_build=indexed-loaded,
-                 dense_setup=dense_ready-indexed, product_encoding=dense.encoding_seconds,
-                 cross_encoder_load=perf_counter()-dense_ready)
+    indexes, metadata = prepare_indexes(prepared)
     base = [("bm25", None, None), ("dense", None, None)]
     base += [("hybrid", c, None) for c in (10, 30, 60)]
     with (args.output / "queries.jsonl").open("x") as stream:
@@ -151,14 +165,7 @@ def main():
             summaries.append(summarize(key, [r for r in rows if r["candidate_count"] > depth],
                                        f"pool_gt_{depth}"))
     result = dict(split="development", queries=len(pools), selected_c=c, selected_k=k,
-                  depth_comparison=choices, summaries=summaries, offline_seconds=setup,
-                  product_count=len(products), embedding_cache_hit=dense.cache_hit,
-                  device="cpu", torch_threads=torch.get_num_threads(), platform=platform.platform(),
-                  hardware=platform.machine(), python=platform.python_version(),
-                  versions={p:version(p) for p in ("torch","sentence-transformers","duckdb","numpy")},
-                  dense_model=MODEL, dense_revision=REVISION, dense_batch_size=16,
-                  cross_model=CROSS_MODEL, cross_revision=CROSS_REV, cross_batch_size=3,
-                  bm25_k1=1.5, bm25_b=0.75, order_seed=42)
+                  depth_comparison=choices, summaries=summaries, **metadata)
     (args.output / "summary.json").write_text(json.dumps(result, indent=2)+"\n")
     print(f"Development selection: c={c}, K={k}. Results in {args.output}")
 
