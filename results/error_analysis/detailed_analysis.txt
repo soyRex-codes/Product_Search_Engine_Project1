@@ -1,0 +1,376 @@
+
+Results saved to: results/error_analysis/bm25_shortlist.csv
+
+ BM25 - Full
+----------------------------------------
+Queries: 1000
+Total exact products: 8467
+Exact products missed by retrieval: 1161
+Shortlisted exact products outside top 10: 2267
+Queries with shortlist misses: 171
+
+ BM25 - Subset
+----------------------------------------
+Queries: 179
+Total exact products: 2872
+Exact products missed by retrieval: 1161
+Shortlisted exact products outside top 10: 718
+Queries with shortlist misses: 171
+
+Results saved to: results/error_analysis/hybrid_shortlist.csv
+
+ HYBRID - Full
+----------------------------------------
+Queries: 1000
+Total exact products: 8467
+Exact products missed by retrieval: 1145
+Shortlisted exact products outside top 10: 2277
+Queries with shortlist misses: 168
+
+ HYBRID - Subset
+----------------------------------------
+Queries: 179
+Total exact products: 2872
+Exact products missed by retrieval: 1145
+Shortlisted exact products outside top 10: 728
+Queries with shortlist misses: 168
+
+======================================================================
+Method: BM25
+Query: bluetooth attachment for speaker
+Candidates: 16
+nDCG@10: 0.0
+======================================================================
+1 | I | B0895RPZ3J | SPORTLINK Portable Bluetooth Speaker Mount for Golf Cart Railing Accessories - Bike Speaker Holder Adjustable Strap Fits Most Bluetooth Wireless Speaker Attachment Accessory Bar
+2 | I | B07K2HX69H | The Original Bushwhacker Portable Speaker Mount for Golf Cart Railing - Adjustable Strap Fits Most Bluetooth Wireless Speakers Attachment Accessory Holder Bar Rail
+3 | I | B07KCMHRWY | Bushwhacker UTV and Wakeboard Tower Speaker Mount - Fit Attaches to Roll Bar Adjustable Strap Fits Most Portable Speakers - Side by Side Bluetooth Wireless Holder for Cage Attachment Accessory Boat
+4 | I | B07N1DPZT8 | Onforu Portable Bluetooth Speaker for Bike, IP65 Waterproof & Dustproof Mini Outdoor Speaker, Bluetooth 5.0 and 10h Play Time, Wireless Bicycle Speaker with Loud Sound for Riding, Hiking and Camping
+5 | I | B08931B1VR | MuGo Portable Bluetooth Speaker, Wireless Speaker with Crystal Clear Deep Bass Sound, 30H Playtime, 360° Full Surround Sound, 10W Dual High Performance Drivers, Waterproof Speaker for Home Outdoor
+6 | I | B07WHKZD8Y | Golf Bluetooth Speaker with Mount, Ampcaddy Version 3 Pro Bluetooth Speaker and Mount with Loud Stereo Sound and Bass Boost, 20-Hour Playtime, Extended Bluetooth Range, Waterproof (15 Watts)
+7 | I | B0744JGZ1T | COMISO Waterproof Bluetooth Speakers Outdoor Wireless Portable Speaker with 20 Hours Playtime Superior Sound for Camping, Beach, Sports, Pool Party, Shower (Dark Grey)
+8 | I | B07WVXXTW8 | Upgraded Portable Speaker Mount for Golf Cart Railing Bike,TOOVREN Wireless Bluetooth Speakers/Water Bottle Holder Adjustable Strap fit Most Speaker,Golf Cart Accessories Applicable to Rail/Cross bar
+9 | I | B07JHFNJDF | MindKoo Bluetooth Speaker Portable Wireless Speaker with 4 LED Light Modes IPX7 Waterproof Deep Bass HD Sound for Outoor Shower Pool Beach
+10 | I | B0187ADA0Q | Bluetooth Bicycle Speaker Zealot S1 Bike Cycling Portable Speaker Waterproof, 4000mAh Power Bank, LED Light, TF Card Play, with Full Outdoor Accessories Hiking/Camping/Travel (Blue)
+
+======================================================================
+Method: Dense
+Query: bluetooth attachment for speaker
+Candidates: 16
+nDCG@10: 0.850345
+======================================================================
+1 | E | B016NUTG5K | Bluetooth Audio Adapter for Music Streaming Sound System, Esinkin Wireless Audio Adapter Works with Smartphones and Tablets, Wireless Adapter for Speakers
+2 | I | B07WHKZD8Y | Golf Bluetooth Speaker with Mount, Ampcaddy Version 3 Pro Bluetooth Speaker and Mount with Loud Stereo Sound and Bass Boost, 20-Hour Playtime, Extended Bluetooth Range, Waterproof (15 Watts)
+3 | I | B0895RPZ3J | SPORTLINK Portable Bluetooth Speaker Mount for Golf Cart Railing Accessories - Bike Speaker Holder Adjustable Strap Fits Most Bluetooth Wireless Speaker Attachment Accessory Bar
+4 | I | B0744JGZ1T | COMISO Waterproof Bluetooth Speakers Outdoor Wireless Portable Speaker with 20 Hours Playtime Superior Sound for Camping, Beach, Sports, Pool Party, Shower (Dark Grey)
+5 | E | B07ML5GP72 | Mpow BH298 Bluetooth receiver for car, Aux Wireless Bluetooth with Bluetooth 5.0 for Wired Speakers/Headphones/Home Music Streaming Stereo System, Portable Bluetooth Car Adapter, Slide Switch, Black
+6 | I | B08931B1VR | MuGo Portable Bluetooth Speaker, Wireless Speaker with Crystal Clear Deep Bass Sound, 30H Playtime, 360° Full Surround Sound, 10W Dual High Performance Drivers, Waterproof Speaker for Home Outdoor
+7 | I | B07N1DPZT8 | Onforu Portable Bluetooth Speaker for Bike, IP65 Waterproof & Dustproof Mini Outdoor Speaker, Bluetooth 5.0 and 10h Play Time, Wireless Bicycle Speaker with Loud Sound for Riding, Hiking and Camping
+8 | I | B07WVXXTW8 | Upgraded Portable Speaker Mount for Golf Cart Railing Bike,TOOVREN Wireless Bluetooth Speakers/Water Bottle Holder Adjustable Strap fit Most Speaker,Golf Cart Accessories Applicable to Rail/Cross bar
+9 | I | B00MJMV0GU | Mpow MBR1 Bluetooth Receiver,Aux Bluetooth Adapter for Car/Home Stereo System, Bluetooth Audio Adapter for 10 Hours Music Playing,Dual Link
+10 | I | B07KCMHRWY | Bushwhacker UTV and Wakeboard Tower Speaker Mount - Fit Attaches to Roll Bar Adjustable Strap Fits Most Portable Speakers - Side by Side Bluetooth Wireless Holder for Cage Attachment Accessory Boat
+
+======================================================================
+Method: Hybrid
+Query: bluetooth attachment for speaker
+Candidates: 16
+nDCG@10: 0.571429
+======================================================================
+1 | I | B0895RPZ3J | SPORTLINK Portable Bluetooth Speaker Mount for Golf Cart Railing Accessories - Bike Speaker Holder Adjustable Strap Fits Most Bluetooth Wireless Speaker Attachment Accessory Bar
+2 | E | B016NUTG5K | Bluetooth Audio Adapter for Music Streaming Sound System, Esinkin Wireless Audio Adapter Works with Smartphones and Tablets, Wireless Adapter for Speakers
+3 | I | B07WHKZD8Y | Golf Bluetooth Speaker with Mount, Ampcaddy Version 3 Pro Bluetooth Speaker and Mount with Loud Stereo Sound and Bass Boost, 20-Hour Playtime, Extended Bluetooth Range, Waterproof (15 Watts)
+4 | I | B07K2HX69H | The Original Bushwhacker Portable Speaker Mount for Golf Cart Railing - Adjustable Strap Fits Most Bluetooth Wireless Speakers Attachment Accessory Holder Bar Rail
+5 | I | B07KCMHRWY | Bushwhacker UTV and Wakeboard Tower Speaker Mount - Fit Attaches to Roll Bar Adjustable Strap Fits Most Portable Speakers - Side by Side Bluetooth Wireless Holder for Cage Attachment Accessory Boat
+6 | I | B0744JGZ1T | COMISO Waterproof Bluetooth Speakers Outdoor Wireless Portable Speaker with 20 Hours Playtime Superior Sound for Camping, Beach, Sports, Pool Party, Shower (Dark Grey)
+7 | I | B07N1DPZT8 | Onforu Portable Bluetooth Speaker for Bike, IP65 Waterproof & Dustproof Mini Outdoor Speaker, Bluetooth 5.0 and 10h Play Time, Wireless Bicycle Speaker with Loud Sound for Riding, Hiking and Camping
+8 | I | B08931B1VR | MuGo Portable Bluetooth Speaker, Wireless Speaker with Crystal Clear Deep Bass Sound, 30H Playtime, 360° Full Surround Sound, 10W Dual High Performance Drivers, Waterproof Speaker for Home Outdoor
+9 | E | B07ML5GP72 | Mpow BH298 Bluetooth receiver for car, Aux Wireless Bluetooth with Bluetooth 5.0 for Wired Speakers/Headphones/Home Music Streaming Stereo System, Portable Bluetooth Car Adapter, Slide Switch, Black
+10 | I | B07WVXXTW8 | Upgraded Portable Speaker Mount for Golf Cart Railing Bike,TOOVREN Wireless Bluetooth Speakers/Water Bottle Holder Adjustable Strap fit Most Speaker,Golf Cart Accessories Applicable to Rail/Cross bar
+
+======================================================================
+Method: BM25 + Reranking
+Query: bluetooth attachment for speaker
+Candidates: 16
+nDCG@10: 0.44158
+======================================================================
+1 | I | B07K2HX69H | The Original Bushwhacker Portable Speaker Mount for Golf Cart Railing - Adjustable Strap Fits Most Bluetooth Wireless Speakers Attachment Accessory Holder Bar Rail
+2 | I | B0895RPZ3J | SPORTLINK Portable Bluetooth Speaker Mount for Golf Cart Railing Accessories - Bike Speaker Holder Adjustable Strap Fits Most Bluetooth Wireless Speaker Attachment Accessory Bar
+3 | I | B07KCMHRWY | Bushwhacker UTV and Wakeboard Tower Speaker Mount - Fit Attaches to Roll Bar Adjustable Strap Fits Most Portable Speakers - Side by Side Bluetooth Wireless Holder for Cage Attachment Accessory Boat
+4 | I | B07WVXXTW8 | Upgraded Portable Speaker Mount for Golf Cart Railing Bike,TOOVREN Wireless Bluetooth Speakers/Water Bottle Holder Adjustable Strap fit Most Speaker,Golf Cart Accessories Applicable to Rail/Cross bar
+5 | E | B016NUTG5K | Bluetooth Audio Adapter for Music Streaming Sound System, Esinkin Wireless Audio Adapter Works with Smartphones and Tablets, Wireless Adapter for Speakers
+6 | I | B08931B1VR | MuGo Portable Bluetooth Speaker, Wireless Speaker with Crystal Clear Deep Bass Sound, 30H Playtime, 360° Full Surround Sound, 10W Dual High Performance Drivers, Waterproof Speaker for Home Outdoor
+7 | E | B07ML5GP72 | Mpow BH298 Bluetooth receiver for car, Aux Wireless Bluetooth with Bluetooth 5.0 for Wired Speakers/Headphones/Home Music Streaming Stereo System, Portable Bluetooth Car Adapter, Slide Switch, Black
+8 | I | B0187ADA0Q | Bluetooth Bicycle Speaker Zealot S1 Bike Cycling Portable Speaker Waterproof, 4000mAh Power Bank, LED Light, TF Card Play, with Full Outdoor Accessories Hiking/Camping/Travel (Blue)
+9 | I | B0744JGZ1T | COMISO Waterproof Bluetooth Speakers Outdoor Wireless Portable Speaker with 20 Hours Playtime Superior Sound for Camping, Beach, Sports, Pool Party, Shower (Dark Grey)
+10 | I | B07WHKZD8Y | Golf Bluetooth Speaker with Mount, Ampcaddy Version 3 Pro Bluetooth Speaker and Mount with Loud Stereo Sound and Bass Boost, 20-Hour Playtime, Extended Bluetooth Range, Waterproof (15 Watts)
+
+======================================================================
+Method: Hybrid + Reranking
+Query: bluetooth attachment for speaker
+Candidates: 16
+nDCG@10: 0.44158
+======================================================================
+1 | I | B07K2HX69H | The Original Bushwhacker Portable Speaker Mount for Golf Cart Railing - Adjustable Strap Fits Most Bluetooth Wireless Speakers Attachment Accessory Holder Bar Rail
+2 | I | B0895RPZ3J | SPORTLINK Portable Bluetooth Speaker Mount for Golf Cart Railing Accessories - Bike Speaker Holder Adjustable Strap Fits Most Bluetooth Wireless Speaker Attachment Accessory Bar
+3 | I | B07KCMHRWY | Bushwhacker UTV and Wakeboard Tower Speaker Mount - Fit Attaches to Roll Bar Adjustable Strap Fits Most Portable Speakers - Side by Side Bluetooth Wireless Holder for Cage Attachment Accessory Boat
+4 | I | B07WVXXTW8 | Upgraded Portable Speaker Mount for Golf Cart Railing Bike,TOOVREN Wireless Bluetooth Speakers/Water Bottle Holder Adjustable Strap fit Most Speaker,Golf Cart Accessories Applicable to Rail/Cross bar
+5 | E | B016NUTG5K | Bluetooth Audio Adapter for Music Streaming Sound System, Esinkin Wireless Audio Adapter Works with Smartphones and Tablets, Wireless Adapter for Speakers
+6 | I | B08931B1VR | MuGo Portable Bluetooth Speaker, Wireless Speaker with Crystal Clear Deep Bass Sound, 30H Playtime, 360° Full Surround Sound, 10W Dual High Performance Drivers, Waterproof Speaker for Home Outdoor
+7 | E | B07ML5GP72 | Mpow BH298 Bluetooth receiver for car, Aux Wireless Bluetooth with Bluetooth 5.0 for Wired Speakers/Headphones/Home Music Streaming Stereo System, Portable Bluetooth Car Adapter, Slide Switch, Black
+8 | I | B0187ADA0Q | Bluetooth Bicycle Speaker Zealot S1 Bike Cycling Portable Speaker Waterproof, 4000mAh Power Bank, LED Light, TF Card Play, with Full Outdoor Accessories Hiking/Camping/Travel (Blue)
+9 | I | B0744JGZ1T | COMISO Waterproof Bluetooth Speakers Outdoor Wireless Portable Speaker with 20 Hours Playtime Superior Sound for Camping, Beach, Sports, Pool Party, Shower (Dark Grey)
+10 | I | B07WHKZD8Y | Golf Bluetooth Speaker with Mount, Ampcaddy Version 3 Pro Bluetooth Speaker and Mount with Loud Stereo Sound and Bass Boost, 20-Hour Playtime, Extended Bluetooth Range, Waterproof (15 Watts)
+
+======================================================================
+Method: BM25
+Query: arcade console fitting
+Candidates: 16
+nDCG@10: 0.315465
+======================================================================
+1 | I | B07ZPQV3GH | Authentic Green Sanwa Denshi LB-35-G OEM Arcade Joystick Ball Top Replacement - Fighstick MAME Jamma Arcade1UP
+2 | I | B07ZWR9SLK | Authentic Clear Green Sanwa Denshi JLF-CD-CG OEM Arcade Joystick Shaft Cover + Dust Washer Set - Fighstick MAME Jamma Arcade1UP
+3 | I | B07VC2XKHT | TAPDRA Acrylic Panel and Case Joystick DIY Set Kits Replacement for Arcade Game Machine Cabinet Controller DIY Kit
+4 | I | B07TDZ5LMH | SWONVI Arcade Trackball Mouse,4.5cm Lighted Illuminated Round LED Trackball Mouse PS/2 PCB Connector for Arcade (Trackballs)
+5 | I | B001UW9Z6M | Arcade Zone - Nintendo Wii
+6 | I | B0819CCF6D | Gasky Arcade Joystick 10 Buttons Pc Controller Computer Game Arcade Sticks New King of Fighters Joystick Consoles Discs Rotors 01
+7 | I | B07DM5LBK5 | Kiddie Play Toy Basketball Hoop Arcade Game indoor Sports Toys for Kids
+8 | E | B07SRDH4C8 | Creative Arcades Full Size Stand-Up Commercial Grade Arcade Machines | 2 Player | 3500 Games | 32" LCD Screen | 2 Sanwa Joysticks | Trackball | 2 Stools Included | 3 Year Warranty
+9 | I | B075FB3P7B | Qanba Aegis Travel Backpack - PlayStation 4
+10 | I | B077TPHWNN | 2xClassic N64 Controller,kiwitata Retro Wired N64 Gamepad Controller Joystick for N64 Video Console Games System Black+Gray
+
+======================================================================
+Method: Dense
+Query: arcade console fitting
+Candidates: 16
+nDCG@10: 1.0
+======================================================================
+1 | E | B07SRDH4C8 | Creative Arcades Full Size Stand-Up Commercial Grade Arcade Machines | 2 Player | 3500 Games | 32" LCD Screen | 2 Sanwa Joysticks | Trackball | 2 Stools Included | 3 Year Warranty
+2 | I | B07VC2XKHT | TAPDRA Acrylic Panel and Case Joystick DIY Set Kits Replacement for Arcade Game Machine Cabinet Controller DIY Kit
+3 | I | B001UW9Z6M | Arcade Zone - Nintendo Wii
+4 | I | B00MRD78MQ | Atlantic Phoenix Gaming Hub/TV Stand - Fits up to a 42 inch TV PN 45535885B
+5 | I | B07544TDBJ | Retro-Bit RES Gaming Console for Nintendo Entertainment System - NES
+6 | I | B0819CCF6D | Gasky Arcade Joystick 10 Buttons Pc Controller Computer Game Arcade Sticks New King of Fighters Joystick Consoles Discs Rotors 01
+7 | I | B07TDZ5LMH | SWONVI Arcade Trackball Mouse,4.5cm Lighted Illuminated Round LED Trackball Mouse PS/2 PCB Connector for Arcade (Trackballs)
+8 | I | B07ZPQV3GH | Authentic Green Sanwa Denshi LB-35-G OEM Arcade Joystick Ball Top Replacement - Fighstick MAME Jamma Arcade1UP
+9 | I | B07ZWR9SLK | Authentic Clear Green Sanwa Denshi JLF-CD-CG OEM Arcade Joystick Shaft Cover + Dust Washer Set - Fighstick MAME Jamma Arcade1UP
+10 | I | B078JKNCJ2 | MXRC Silicone Rubber Cover Skin case Anti-Slip Water Transfer Customize Camouflage for PS4/SLIM/PRO Controller x 2(Green & Purple) + FPS PRO Extra Height Thumb Grips x 8
+
+======================================================================
+Method: Hybrid
+Query: arcade console fitting
+Candidates: 16
+nDCG@10: 1.0
+======================================================================
+1 | E | B07SRDH4C8 | Creative Arcades Full Size Stand-Up Commercial Grade Arcade Machines | 2 Player | 3500 Games | 32" LCD Screen | 2 Sanwa Joysticks | Trackball | 2 Stools Included | 3 Year Warranty
+2 | I | B07ZPQV3GH | Authentic Green Sanwa Denshi LB-35-G OEM Arcade Joystick Ball Top Replacement - Fighstick MAME Jamma Arcade1UP
+3 | I | B07VC2XKHT | TAPDRA Acrylic Panel and Case Joystick DIY Set Kits Replacement for Arcade Game Machine Cabinet Controller DIY Kit
+4 | I | B07ZWR9SLK | Authentic Clear Green Sanwa Denshi JLF-CD-CG OEM Arcade Joystick Shaft Cover + Dust Washer Set - Fighstick MAME Jamma Arcade1UP
+5 | I | B001UW9Z6M | Arcade Zone - Nintendo Wii
+6 | I | B07TDZ5LMH | SWONVI Arcade Trackball Mouse,4.5cm Lighted Illuminated Round LED Trackball Mouse PS/2 PCB Connector for Arcade (Trackballs)
+7 | I | B0819CCF6D | Gasky Arcade Joystick 10 Buttons Pc Controller Computer Game Arcade Sticks New King of Fighters Joystick Consoles Discs Rotors 01
+8 | I | B00MRD78MQ | Atlantic Phoenix Gaming Hub/TV Stand - Fits up to a 42 inch TV PN 45535885B
+9 | I | B07544TDBJ | Retro-Bit RES Gaming Console for Nintendo Entertainment System - NES
+10 | I | B07DM5LBK5 | Kiddie Play Toy Basketball Hoop Arcade Game indoor Sports Toys for Kids
+
+======================================================================
+Method: BM25 + Reranking
+Query: arcade console fitting
+Candidates: 16
+nDCG@10: 0.333333
+======================================================================
+1 | I | B07VC2XKHT | TAPDRA Acrylic Panel and Case Joystick DIY Set Kits Replacement for Arcade Game Machine Cabinet Controller DIY Kit
+2 | I | B07ZWR9SLK | Authentic Clear Green Sanwa Denshi JLF-CD-CG OEM Arcade Joystick Shaft Cover + Dust Washer Set - Fighstick MAME Jamma Arcade1UP
+3 | I | B07ZPQV3GH | Authentic Green Sanwa Denshi LB-35-G OEM Arcade Joystick Ball Top Replacement - Fighstick MAME Jamma Arcade1UP
+4 | I | B075FB3P7B | Qanba Aegis Travel Backpack - PlayStation 4
+5 | I | B07TDZ5LMH | SWONVI Arcade Trackball Mouse,4.5cm Lighted Illuminated Round LED Trackball Mouse PS/2 PCB Connector for Arcade (Trackballs)
+6 | I | B0819CCF6D | Gasky Arcade Joystick 10 Buttons Pc Controller Computer Game Arcade Sticks New King of Fighters Joystick Consoles Discs Rotors 01
+7 | E | B07SRDH4C8 | Creative Arcades Full Size Stand-Up Commercial Grade Arcade Machines | 2 Player | 3500 Games | 32" LCD Screen | 2 Sanwa Joysticks | Trackball | 2 Stools Included | 3 Year Warranty
+8 | I | B001UW9Z6M | Arcade Zone - Nintendo Wii
+9 | I | B07DM5LBK5 | Kiddie Play Toy Basketball Hoop Arcade Game indoor Sports Toys for Kids
+10 | I | B07544TDBJ | Retro-Bit RES Gaming Console for Nintendo Entertainment System - NES
+
+======================================================================
+Method: Hybrid + Reranking
+Query: arcade console fitting
+Candidates: 16
+nDCG@10: 0.333333
+======================================================================
+1 | I | B07VC2XKHT | TAPDRA Acrylic Panel and Case Joystick DIY Set Kits Replacement for Arcade Game Machine Cabinet Controller DIY Kit
+2 | I | B07ZWR9SLK | Authentic Clear Green Sanwa Denshi JLF-CD-CG OEM Arcade Joystick Shaft Cover + Dust Washer Set - Fighstick MAME Jamma Arcade1UP
+3 | I | B07ZPQV3GH | Authentic Green Sanwa Denshi LB-35-G OEM Arcade Joystick Ball Top Replacement - Fighstick MAME Jamma Arcade1UP
+4 | I | B075FB3P7B | Qanba Aegis Travel Backpack - PlayStation 4
+5 | I | B07TDZ5LMH | SWONVI Arcade Trackball Mouse,4.5cm Lighted Illuminated Round LED Trackball Mouse PS/2 PCB Connector for Arcade (Trackballs)
+6 | I | B0819CCF6D | Gasky Arcade Joystick 10 Buttons Pc Controller Computer Game Arcade Sticks New King of Fighters Joystick Consoles Discs Rotors 01
+7 | E | B07SRDH4C8 | Creative Arcades Full Size Stand-Up Commercial Grade Arcade Machines | 2 Player | 3500 Games | 32" LCD Screen | 2 Sanwa Joysticks | Trackball | 2 Stools Included | 3 Year Warranty
+8 | I | B001UW9Z6M | Arcade Zone - Nintendo Wii
+9 | I | B07DM5LBK5 | Kiddie Play Toy Basketball Hoop Arcade Game indoor Sports Toys for Kids
+10 | I | B07544TDBJ | Retro-Bit RES Gaming Console for Nintendo Entertainment System - NES
+
+======================================================================
+Method: BM25
+Query: guess slim fit shirts for men
+Candidates: 16
+nDCG@10: 0.786276
+======================================================================
+1 | S | B07RS46WD4 | Fashion Polo Shirt for Men, SFE Mens Letter Button Personality Shirt Short Sleeve T-Shirt Blouse Tops Orange
+2 | E | B07Q72WPPZ | GUESS Factory Men's Bradford Slim-Fit Rib Tank Top
+3 | E | B086LGJB4N | Men's T Shirt, V-Neck Slim Fit Casual Short Sleeve Lightweight Pocket Sport Work T-Shirt with Chest Pocket Khaki
+4 | E | B01MTB42QK | GUESS Factory Men's Damon Poplin Button Down Long Sleeve Dress Shirt
+5 | S | B07S5CSBDH | Men's Long Sleeve Cotton Linen Shirts Casual Plain Simple Loose Button T Shirts Tops with Pocket Pink
+6 | S | B07V6LBNZJ | Men Casual Shirts Long Sleeve Button-Down T-Shirts Floral Printed Hawaiian Dress Shirts Blue
+7 | E | B07DZL87Q3 | Mens Guess What Cat Butt Tshirt for Guys Funny Pet Kitty Tee (Black) - 3XL
+8 | E | B00SLZZRYA | GUESS Factory Ricky Slub-Knit Henley
+9 | S | B07SBM8XCG | Men's Casual Button-Down Shirts, Colorful Stripe Short Sleeve Loose Beach Pocket Fitness Top (Blue, M)
+10 | S | B07SGR4XZ6 | Mens New Casual Button Down Shirt,Contrast Color Geometric Printed Short Sleeve Loose Beach Work Shirts Blue
+
+======================================================================
+Method: Dense
+Query: guess slim fit shirts for men
+Candidates: 16
+nDCG@10: 0.270905
+======================================================================
+1 | S | B07S7TX6ZV | Mens Short Sleeve Henley Shirt Cotton Linen Beach Yoga Loose Fit Casual Work Shirt Tops Blue
+2 | S | B07SBM8XCG | Men's Casual Button-Down Shirts, Colorful Stripe Short Sleeve Loose Beach Pocket Fitness Top (Blue, M)
+3 | S | B07SJRCF3G | Mens Breathable Striped Shirts,Turn Down Collar Short Sleeve Loose Casual Button-Down Work Shirts- Big & Tall Blue
+4 | E | B01MTB42QK | GUESS Factory Men's Damon Poplin Button Down Long Sleeve Dress Shirt
+5 | S | B07V6LBNZJ | Men Casual Shirts Long Sleeve Button-Down T-Shirts Floral Printed Hawaiian Dress Shirts Blue
+6 | S | B07SL43L93 | Men's Stand Collar Stripe Shirt,Summer Short Sleeve Loose Buttons Casual Shirt for Party,Daily,Beach Black
+7 | S | B0869QVNH4 | Mens Henleys,Short Sleeve Striped Henley Neck Loose Button up Vintage Ethnic Style Hawaiian Shirts for Beach Holiday Yellow
+8 | S | B07RS46WD4 | Fashion Polo Shirt for Men, SFE Mens Letter Button Personality Shirt Short Sleeve T-Shirt Blouse Tops Orange
+9 | S | B07S5CSBDH | Men's Long Sleeve Cotton Linen Shirts Casual Plain Simple Loose Button T Shirts Tops with Pocket Pink
+10 | S | B07SGR4XZ6 | Mens New Casual Button Down Shirt,Contrast Color Geometric Printed Short Sleeve Loose Beach Work Shirts Blue
+
+======================================================================
+Method: Hybrid
+Query: guess slim fit shirts for men
+Candidates: 16
+nDCG@10: 0.479455
+======================================================================
+1 | S | B07RS46WD4 | Fashion Polo Shirt for Men, SFE Mens Letter Button Personality Shirt Short Sleeve T-Shirt Blouse Tops Orange
+2 | S | B07S7TX6ZV | Mens Short Sleeve Henley Shirt Cotton Linen Beach Yoga Loose Fit Casual Work Shirt Tops Blue
+3 | S | B07SBM8XCG | Men's Casual Button-Down Shirts, Colorful Stripe Short Sleeve Loose Beach Pocket Fitness Top (Blue, M)
+4 | E | B07Q72WPPZ | GUESS Factory Men's Bradford Slim-Fit Rib Tank Top
+5 | E | B01MTB42QK | GUESS Factory Men's Damon Poplin Button Down Long Sleeve Dress Shirt
+6 | S | B07SJRCF3G | Mens Breathable Striped Shirts,Turn Down Collar Short Sleeve Loose Casual Button-Down Work Shirts- Big & Tall Blue
+7 | E | B086LGJB4N | Men's T Shirt, V-Neck Slim Fit Casual Short Sleeve Lightweight Pocket Sport Work T-Shirt with Chest Pocket Khaki
+8 | S | B07V6LBNZJ | Men Casual Shirts Long Sleeve Button-Down T-Shirts Floral Printed Hawaiian Dress Shirts Blue
+9 | S | B07S5CSBDH | Men's Long Sleeve Cotton Linen Shirts Casual Plain Simple Loose Button T Shirts Tops with Pocket Pink
+10 | S | B07SL43L93 | Men's Stand Collar Stripe Shirt,Summer Short Sleeve Loose Buttons Casual Shirt for Party,Daily,Beach Black
+
+======================================================================
+Method: BM25 + Reranking
+Query: guess slim fit shirts for men
+Candidates: 16
+nDCG@10: 0.875285
+======================================================================
+1 | E | B01MTB42QK | GUESS Factory Men's Damon Poplin Button Down Long Sleeve Dress Shirt
+2 | E | B086LGJB4N | Men's T Shirt, V-Neck Slim Fit Casual Short Sleeve Lightweight Pocket Sport Work T-Shirt with Chest Pocket Khaki
+3 | E | B07Q72WPPZ | GUESS Factory Men's Bradford Slim-Fit Rib Tank Top
+4 | S | B07RS46WD4 | Fashion Polo Shirt for Men, SFE Mens Letter Button Personality Shirt Short Sleeve T-Shirt Blouse Tops Orange
+5 | E | B07DZL87Q3 | Mens Guess What Cat Butt Tshirt for Guys Funny Pet Kitty Tee (Black) - 3XL
+6 | S | B07S5CSBDH | Men's Long Sleeve Cotton Linen Shirts Casual Plain Simple Loose Button T Shirts Tops with Pocket Pink
+7 | S | B07S7TX6ZV | Mens Short Sleeve Henley Shirt Cotton Linen Beach Yoga Loose Fit Casual Work Shirt Tops Blue
+8 | S | B07SGR4XZ6 | Mens New Casual Button Down Shirt,Contrast Color Geometric Printed Short Sleeve Loose Beach Work Shirts Blue
+9 | S | B07SBM8XCG | Men's Casual Button-Down Shirts, Colorful Stripe Short Sleeve Loose Beach Pocket Fitness Top (Blue, M)
+10 | S | B07SJRCF3G | Mens Breathable Striped Shirts,Turn Down Collar Short Sleeve Loose Casual Button-Down Work Shirts- Big & Tall Blue
+
+======================================================================
+Method: Hybrid + Reranking
+Query: guess slim fit shirts for men
+Candidates: 16
+nDCG@10: 0.875285
+======================================================================
+1 | E | B01MTB42QK | GUESS Factory Men's Damon Poplin Button Down Long Sleeve Dress Shirt
+2 | E | B086LGJB4N | Men's T Shirt, V-Neck Slim Fit Casual Short Sleeve Lightweight Pocket Sport Work T-Shirt with Chest Pocket Khaki
+3 | E | B07Q72WPPZ | GUESS Factory Men's Bradford Slim-Fit Rib Tank Top
+4 | S | B07RS46WD4 | Fashion Polo Shirt for Men, SFE Mens Letter Button Personality Shirt Short Sleeve T-Shirt Blouse Tops Orange
+5 | E | B07DZL87Q3 | Mens Guess What Cat Butt Tshirt for Guys Funny Pet Kitty Tee (Black) - 3XL
+6 | S | B07S5CSBDH | Men's Long Sleeve Cotton Linen Shirts Casual Plain Simple Loose Button T Shirts Tops with Pocket Pink
+7 | S | B07S7TX6ZV | Mens Short Sleeve Henley Shirt Cotton Linen Beach Yoga Loose Fit Casual Work Shirt Tops Blue
+8 | S | B07SGR4XZ6 | Mens New Casual Button Down Shirt,Contrast Color Geometric Printed Short Sleeve Loose Beach Work Shirts Blue
+9 | S | B07SBM8XCG | Men's Casual Button-Down Shirts, Colorful Stripe Short Sleeve Loose Beach Pocket Fitness Top (Blue, M)
+10 | S | B07SJRCF3G | Mens Breathable Striped Shirts,Turn Down Collar Short Sleeve Loose Casual Button-Down Work Shirts- Big & Tall Blue
+
+======================================================================
+Method: BM25
+Query: onses for men
+Candidates: 16
+nDCG@10: 1.0
+======================================================================
+1 | E | B01JHBCBEU | Disney Men's Finding Dory Uniform Union Suit, Blue, L
+2 | I | B014UAX228 | Quiksilver Men's Mountain and Wave Black Hat, White, Small/Medium
+3 | I | B089LSKQ61 | Onse Upon A Time There Was A Girl Who Really Loved Elephants And Dogs Unisex Short Long Sleeve Ladies V-Neck Tank Men Women Tee Gifts
+4 | I | B01AVGVZTC | Disney Lilo and Stitch Big Face Costume T-Shirt (Large, Stitch Slate)
+5 | I | B00MFEJXP2 | Pisces.goods New Striped Plum Purple Men's Tie Formal Suit Necktie Wedding
+6 | I | B08FBDC461 | Alph-onse Full Me-tal Alche-mist Face Coverfor Kids Teens Upgrade Dust Washable Reusable Adjustable Earring Double Layer
+7 | I | B0741CC3JH | Knee Sleeves (SOLD AS A PAIR of 2) for Cross Training Squats Weightlifting Basketball Compression Braces 7mm Neoprene (L KNEE CAP 14.37", GRAY)
+8 | I | B08F9CGRQM | Alph-onse Full Metal Alch-emist Backpacks Cute Patterns Printed Bag Perfect Size for School and Travel
+9 | I | B076B9Q4MR | Riparo Mens Genuine Leather Reverse Stitched Half-Finger Driving Motorcycle Gloves (XXX-Large, Black/Blue)
+10 | I | B087CPD2Q2 | WJWEG Towel Avocado Seamless Pattern On Dark Green Hand Towels 30 X 15 Inch, Bath Bathroom Shower Towels Hand Washcloth Cotton Fingertip Towels Highly Abso
+
+======================================================================
+Method: Dense
+Query: onses for men
+Candidates: 16
+nDCG@10: 0.63093
+======================================================================
+1 | I | B089LSKQ61 | Onse Upon A Time There Was A Girl Who Really Loved Elephants And Dogs Unisex Short Long Sleeve Ladies V-Neck Tank Men Women Tee Gifts
+2 | E | B01JHBCBEU | Disney Men's Finding Dory Uniform Union Suit, Blue, L
+3 | I | B08FBDC461 | Alph-onse Full Me-tal Alche-mist Face Coverfor Kids Teens Upgrade Dust Washable Reusable Adjustable Earring Double Layer
+4 | I | B088BH7F2X | LWZHG Towel Pysanky Decorated Easter Eggs Nest Pussy Hand Towels 30 X 15 Inch, Bath Bathroom Shower Towels Hand Washcloth Cotton Fingertip Towels Highly Ab
+5 | I | B076B9Q4MR | Riparo Mens Genuine Leather Reverse Stitched Half-Finger Driving Motorcycle Gloves (XXX-Large, Black/Blue)
+6 | I | B01AVGVZTC | Disney Lilo and Stitch Big Face Costume T-Shirt (Large, Stitch Slate)
+7 | I | B00MFEJXP2 | Pisces.goods New Striped Plum Purple Men's Tie Formal Suit Necktie Wedding
+8 | I | B0188OLADU | NFL Dallas Cowboys Inflatable 1 Finger, Navy, Onse Size
+9 | I | B002OC0BR4 | TOP HEADWEAR Black Ribbed Flat Beanie Hat Cap Cadet
+10 | I | B014UAX228 | Quiksilver Men's Mountain and Wave Black Hat, White, Small/Medium
+
+======================================================================
+Method: Hybrid
+Query: onses for men
+Candidates: 16
+nDCG@10: 1.0
+======================================================================
+1 | E | B01JHBCBEU | Disney Men's Finding Dory Uniform Union Suit, Blue, L
+2 | I | B089LSKQ61 | Onse Upon A Time There Was A Girl Who Really Loved Elephants And Dogs Unisex Short Long Sleeve Ladies V-Neck Tank Men Women Tee Gifts
+3 | I | B014UAX228 | Quiksilver Men's Mountain and Wave Black Hat, White, Small/Medium
+4 | I | B08FBDC461 | Alph-onse Full Me-tal Alche-mist Face Coverfor Kids Teens Upgrade Dust Washable Reusable Adjustable Earring Double Layer
+5 | I | B01AVGVZTC | Disney Lilo and Stitch Big Face Costume T-Shirt (Large, Stitch Slate)
+6 | I | B00MFEJXP2 | Pisces.goods New Striped Plum Purple Men's Tie Formal Suit Necktie Wedding
+7 | I | B088BH7F2X | LWZHG Towel Pysanky Decorated Easter Eggs Nest Pussy Hand Towels 30 X 15 Inch, Bath Bathroom Shower Towels Hand Washcloth Cotton Fingertip Towels Highly Ab
+8 | I | B076B9Q4MR | Riparo Mens Genuine Leather Reverse Stitched Half-Finger Driving Motorcycle Gloves (XXX-Large, Black/Blue)
+9 | I | B0741CC3JH | Knee Sleeves (SOLD AS A PAIR of 2) for Cross Training Squats Weightlifting Basketball Compression Braces 7mm Neoprene (L KNEE CAP 14.37", GRAY)
+10 | I | B0188OLADU | NFL Dallas Cowboys Inflatable 1 Finger, Navy, Onse Size
+
+======================================================================
+Method: BM25 + Reranking
+Query: onses for men
+Candidates: 16
+nDCG@10: 0.333333
+======================================================================
+1 | I | B089LSKQ61 | Onse Upon A Time There Was A Girl Who Really Loved Elephants And Dogs Unisex Short Long Sleeve Ladies V-Neck Tank Men Women Tee Gifts
+2 | I | B08FBDC461 | Alph-onse Full Me-tal Alche-mist Face Coverfor Kids Teens Upgrade Dust Washable Reusable Adjustable Earring Double Layer
+3 | I | B08F9CGRQM | Alph-onse Full Metal Alch-emist Backpacks Cute Patterns Printed Bag Perfect Size for School and Travel
+4 | I | B002OC0BR4 | TOP HEADWEAR Black Ribbed Flat Beanie Hat Cap Cadet
+5 | I | B0188OLADU | NFL Dallas Cowboys Inflatable 1 Finger, Navy, Onse Size
+6 | I | B01AVGVZTC | Disney Lilo and Stitch Big Face Costume T-Shirt (Large, Stitch Slate)
+7 | E | B01JHBCBEU | Disney Men's Finding Dory Uniform Union Suit, Blue, L
+8 | I | B076B9Q4MR | Riparo Mens Genuine Leather Reverse Stitched Half-Finger Driving Motorcycle Gloves (XXX-Large, Black/Blue)
+9 | I | B0741CC3JH | Knee Sleeves (SOLD AS A PAIR of 2) for Cross Training Squats Weightlifting Basketball Compression Braces 7mm Neoprene (L KNEE CAP 14.37", GRAY)
+10 | I | B00MFEJXP2 | Pisces.goods New Striped Plum Purple Men's Tie Formal Suit Necktie Wedding
+
+======================================================================
+Method: Hybrid + Reranking
+Query: onses for men
+Candidates: 16
+nDCG@10: 0.333333
+======================================================================
+1 | I | B089LSKQ61 | Onse Upon A Time There Was A Girl Who Really Loved Elephants And Dogs Unisex Short Long Sleeve Ladies V-Neck Tank Men Women Tee Gifts
+2 | I | B08FBDC461 | Alph-onse Full Me-tal Alche-mist Face Coverfor Kids Teens Upgrade Dust Washable Reusable Adjustable Earring Double Layer
+3 | I | B08F9CGRQM | Alph-onse Full Metal Alch-emist Backpacks Cute Patterns Printed Bag Perfect Size for School and Travel
+4 | I | B002OC0BR4 | TOP HEADWEAR Black Ribbed Flat Beanie Hat Cap Cadet
+5 | I | B0188OLADU | NFL Dallas Cowboys Inflatable 1 Finger, Navy, Onse Size
+6 | I | B01AVGVZTC | Disney Lilo and Stitch Big Face Costume T-Shirt (Large, Stitch Slate)
+7 | E | B01JHBCBEU | Disney Men's Finding Dory Uniform Union Suit, Blue, L
+8 | I | B076B9Q4MR | Riparo Mens Genuine Leather Reverse Stitched Half-Finger Driving Motorcycle Gloves (XXX-Large, Black/Blue)
+9 | I | B0741CC3JH | Knee Sleeves (SOLD AS A PAIR of 2) for Cross Training Squats Weightlifting Basketball Compression Braces 7mm Neoprene (L KNEE CAP 14.37", GRAY)
+10 | I | B00MFEJXP2 | Pisces.goods New Striped Plum Purple Men's Tie Formal Suit Necktie Wedding
