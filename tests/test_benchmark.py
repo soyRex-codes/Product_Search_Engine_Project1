@@ -68,6 +68,7 @@ class BenchmarkTests(unittest.TestCase):
             {
                 "ndcg_at_10": 0.8,
                 "precision_at_5": 0.6,
+                "recall_at_10": 0.5,
                 "recall_at_k": 0.5,
                 "total_exact": 4,
                 "latency_ms": 10.0
@@ -75,6 +76,7 @@ class BenchmarkTests(unittest.TestCase):
             {
                 "ndcg_at_10": 0.4,
                 "precision_at_5": 0.0,
+                "recall_at_10": 0.0,
                 "recall_at_k": 0.0,
                 "total_exact": 0,
                 "latency_ms": 20.0
@@ -90,7 +92,7 @@ class BenchmarkTests(unittest.TestCase):
         self.assertAlmostEqual(
             summary["mean_precision_at_5"], 0.3
         )
-        self.assertEqual(summary["mean_recall_at_k"], 0.5)
+        self.assertEqual(summary["mean_recall_at_10"], 0.5)
         self.assertEqual(summary["median_latency_ms"], 15.0)
         self.assertEqual(summary["p95_latency_ms"], 20.0)
 
