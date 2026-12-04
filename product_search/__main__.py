@@ -2,8 +2,8 @@
 """__main__.py handles the python -m product_search commands.
 
 The baseline builds the shared index, measures development rankings, and
-optionally exports JSONL. The demo uses the development catalog and hands
-its index to demo.py.
+optionally exports JSONL. The demo builds the development catalog and
+loads the ranking modes used by demo.py.
 """
 
 import argparse
@@ -69,6 +69,7 @@ def main() -> None:
     baseline.add_argument("--output", type=Path, help="Write rankings to a new JSONL file")
     demo = commands.add_parser("demo", help="Start the local catalog search")
     demo.add_argument("--port", type=int, default=8000)
+    demo.add_argument("--bm25-only", action="store_true", help="Start without the pretrained models")
     args = parser.parse_args()
 
     try:
@@ -77,8 +78,19 @@ def main() -> None:
         else:
             from .demo import serve
 
-            index = BM25Index(load_products(args.data_dir / "development.parquet"))
-            serve(index, args.port)
+            products = load_products(args.data_dir / "development.parquet")
+            index = BM25Index(products)
+            rankers = None
+            if not args.bm25_only:
+                from .demo_rankers import load_demo_rankers
+
+                print("Preparing the dense encoder and reranker. First startup may take a few minutes.",
+                      flush=True)
+                try:
+                    rankers = load_demo_rankers(index, products, args.data_dir.parent)
+                except ModuleNotFoundError as error:
+                    parser.exit(1, f"{error}. Install requirements-benchmark.txt or use --bm25-only.\n")
+            serve(index, args.port, rankers=rankers)
     except (OSError, ValueError, duckdb.Error) as error:
         parser.exit(1, f"{error}\n")
 
