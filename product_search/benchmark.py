@@ -476,27 +476,64 @@ def test_single_query():
 
 
 
-if __name__ == "__main__":
+def tune_fusion_constant(data_dir):
+    """Compare RRF constants on the development dataset."""
 
-    results = run_hybrid_rerank_benchmark(
-        "data/prepared",
-        split="development",
-        k=10,
-        c=60
+    constants = [1, 10, 20, 40, 60, 100]
+    tuning_results = []
+
+    for c in constants:
+        print(f"\nTesting fusion constant: {c}")
+
+        results = run_hybrid_benchmark(
+            data_dir,
+            split="development",
+            k=10,
+            c=c
+        )
+
+        summary = summarize_results(results)
+
+        summary["fusion_constant"] = c
+
+        tuning_results.append(summary)
+
+        print("nDCG@10:", round(summary["mean_ndcg_at_10"], 6))
+        print("Precision@5:", round(summary["mean_precision_at_5"], 6))
+        print("Recall@10:", round(summary["mean_recall_at_k"], 6))
+
+        save_results(
+            results,
+            f"results/tuning/hybrid_c{c}.csv"
+        )
+
+    # Select the constant with the highest nDCG
+    best = max(
+        tuning_results,
+        key=lambda result: result["mean_ndcg_at_10"]
     )
 
-    summary = summarize_results(results)
-
-    print("\nHybrid + Reranking Development Benchmark")
+    print("\nFusion Constant Comparison")
     print("-" * 40)
 
-    for metric, value in summary.items():
-        if isinstance(value, float):
-            print(metric, ":", round(value, 6))
-        else:
-            print(metric, ":", value)
+    for result in tuning_results:
+        print(
+            "c =", result["fusion_constant"],
+            "| nDCG@10 =", round(result["mean_ndcg_at_10"], 6)
+        )
+
+    print("\nBest fusion constant:", best["fusion_constant"])
+    print("Best nDCG@10:", round(best["mean_ndcg_at_10"], 6))
 
     save_results(
-        results,
-        "results/hybrid_rerank_development.csv"
+        tuning_results,
+        "results/fusion_tuning.csv"
     )
+
+    return best["fusion_constant"]
+
+
+
+if __name__ == "__main__":
+    
+    tune_fusion_constant("data/prepared")
