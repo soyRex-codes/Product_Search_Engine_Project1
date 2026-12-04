@@ -92,6 +92,7 @@ class BenchmarkTests(unittest.TestCase):
         self.assertAlmostEqual(
             summary["mean_precision_at_5"], 0.3
         )
+        self.assertEqual(summary["mean_recall_at_k"], 0.5)
         self.assertEqual(summary["mean_recall_at_10"], 0.5)
         self.assertEqual(summary["median_latency_ms"], 15.0)
         self.assertEqual(summary["p95_latency_ms"], 20.0)
