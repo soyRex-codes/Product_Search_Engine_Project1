@@ -444,6 +444,19 @@ def summarize_results(results):
     }
 
 
+def summarize_subset(results, k=20):
+    """Evaluate queries with more than k candidates."""
+
+    subset = [
+        result for result in results
+        if result["candidate_count"] > k
+    ]
+
+    if not subset:
+        return None
+
+    return summarize_results(subset)
+
 
 def save_results(results, output_path):
     """here i will be able to save individual query results to a CSV file."""
