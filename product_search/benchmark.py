@@ -3,6 +3,9 @@ from pathlib import Path
 
 import duckdb
 
+from .esci import build_benchmark_index, load_query_pools
+from .metrics import ndcg, precision_at_k, recall_at_k
+
 
 def load_judgments(path):
     """I am loading relevance labels for each query and product. at this point there is no need for any additional processing or filtering of the data.
@@ -30,3 +33,23 @@ def load_judgments(path):
         judgments[query_id][product_id] = label
 
     return judgments
+
+
+def evaluate_ranking(ranking, judgments, k=10):
+    """this function calculates relevance metrics for a ranked list of products."""
+
+    product_ids = [product.product_id for product in ranking]
+
+    # Make sure every candidate appears exactly once
+    if len(product_ids) != len(judgments) or set(product_ids) != set(judgments):
+        raise ValueError("Ranking does not match the candidate pool")
+
+    # Get the relevance labels in ranking order
+    labels = [judgments[product_id] for product_id in product_ids]
+
+    return {
+        "ndcg_at_10": ndcg(labels, k=10),
+        "precision_at_5": precision_at_k(labels, k=5),
+        "recall_at_k": recall_at_k(labels, k=k)
+    }
+
