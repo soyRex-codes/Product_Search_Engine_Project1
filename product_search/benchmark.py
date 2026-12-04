@@ -1,11 +1,14 @@
 
+import csv
+from math import ceil
 from pathlib import Path
+from statistics import mean, median
+from time import perf_counter
 
 import duckdb
 
 from .esci import build_benchmark_index, load_query_pools
 from .metrics import ndcg, precision_at_k, recall_at_k
-
 
 def load_judgments(path):
     """I am loading relevance labels for each query and product. at this point there is no need for any additional processing or filtering of the data.
@@ -52,4 +55,43 @@ def evaluate_ranking(ranking, judgments, k=10):
         "precision_at_5": precision_at_k(labels, k=5),
         "recall_at_k": recall_at_k(labels, k=k)
     }
+
+
+
+def test_single_query():
+    """this function evaluates BM25 on the first development query."""
+
+    data_dir = Path("data/prepared")
+    development_path = data_dir / "development.parquet"
+
+    index = build_benchmark_index(data_dir)
+    queries = load_query_pools(development_path)
+    judgments = load_judgments(development_path)
+
+    query = queries[0]
+
+    ranking = index.rank_candidates(
+        query.query, query.candidate_ids
+    )
+
+    query_judgments = judgments[query.query_id]
+
+    results = evaluate_ranking(ranking, query_judgments)
+
+    print("Query ID:", query.query_id)
+    print("Query:", query.query)
+    print("Total candidates:", len(ranking))
+
+    print("\nTop 10 ranked products:")
+
+    for i, product in enumerate(ranking[:10], start=1):
+        label = query_judgments[product.product_id]
+
+        print(i, product.product_id, round(product.score, 4), label)
+
+    print("\nEvaluation results:")
+
+    for metric, value in results.items():
+        print(metric, ":", round(value, 4))
+
 
