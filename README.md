@@ -144,3 +144,39 @@ order. In Variable Explorer, open `candidate_table` for the 16 judged products,
 `ranking_table` to compare BM25, dense, and hybrid ranks, and `catalog_table`
 to see the full-catalog hybrid results for the same query. To print the
 walkthrough in Terminal, run `python scripts/inspect_search.py`.
+
+## Tune the rankers on development queries
+
+From the repository root, activate the project environment, prepare the two
+Parquet files, and install the sentence-transformers version listed above.
+Start with a two-query check. Each command needs a new output directory.
+
+```bash
+python -m product_search.tune --limit 2 --output data/tuning-smoke
+python -m product_search.tune --output reports/development-repeat
+```
+
+The full run evaluates all 250 development queries against their supplied
+candidates. Both splits supply product text for the shared catalog. Only the
+development file supplies queries and judgments. The runner uses Girishya's
+metric functions and judgment loader from benchmark commit `921b2b0`.
+
+First, it compares BM25, dense, and hybrid with fusion constants 10, 30, and
+60. It picks the constant with the highest mean hybrid nDCG@10, breaking a
+tie by median latency. Then it uses the same cross-encoder to rerank BM25 and
+hybrid with K=10 and K=20. To choose one common K, it averages mean nDCG@10
+over the two reranked systems at each depth. Among depths within 0.005 of the
+best average, it chooses the lower average median latency. This tolerance is
+a tuning choice. It does not measure statistical significance.
+
+Open `summary.json` for the settings, mean relevance metrics, median and p95
+query times, and separate results for pools larger than 10 and 20. Each line
+of `queries.jsonl` contains one query and configuration, with the full ranking,
+initial ranking, latency, and metrics. Shortlist recall uses the initial ranking.
+Queries with zero Exact judgments are excluded from recall and counted separately.
+
+The runner warms up each configuration, then times one query at a time on CPU.
+The timer includes all ranking stages. Model loading, index construction, reading
+the embedding cache, evaluation, and writing files happen outside the timer.
+Product encoding time is zero on a cache hit. The two-query check uses the same
+code, but only the full development run should be used to select settings.
