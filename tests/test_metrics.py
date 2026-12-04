@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 # instead of pytest, we use unittest to run the tests in this file. 
 # This is because pytest does not support running tests in parallel with multiprocessing, which is required for some of the metrics tests we are using.
 # I decided to use unittest because it is a built-in module in Python and does not require any additional installation. 
