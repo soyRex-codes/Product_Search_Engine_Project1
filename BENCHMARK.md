@@ -1,106 +1,63 @@
 # Product Search Benchmark
 
-## Overview
+## Primary report source
 
-This benchmark evaluates five product search configurations using the Amazon ESCI dataset:
+The final report uses the archived `c=1`, `K=20` CSV benchmark for its main
+tables, figures, and ranking metrics. The broader development sweep selected
+`c=1` on 250 development queries, then compared shortlists of 10 and 20.
+All five methods ranked the same candidate pool for each of the 1,000 held-out
+queries, covering 19,815 judged query–product pairs.
 
-- BM25
-- Dense retrieval
-- Hybrid retrieval using Reciprocal Rank Fusion
-- BM25 with cross-encoder reranking
-- Hybrid retrieval with cross-encoder reranking
+| Report material | Archived source |
+|---|---|
+| Frozen settings | [Primary configuration](results/primary-settings.json) |
+| Development tuning | [RRF constants](results/fusion_tuning.csv) and [shortlist sizes](results/shortlist_tuning.csv) |
+| Held-out metrics and intervals | [All queries](results/final/full_summary.csv), [179 larger pools](results/final/subset_summary.csv), and [paired intervals](results/final/bootstrap_results.csv) |
+| Per-query rankings | [Held-out CSV records](results/final/) |
+| Figures | [Archived figures](results/figures/) |
+| Error analysis | [Shortlist and per-query analysis](results/error_analysis/) |
+| Offline setup timing | [Separate cold-cache encoding measurement](reports/held-out-evaluation/cold-embedding-summary.json) |
 
-## Experimental Setup
+The archived run used Python 3.12.16 on an Apple Silicon MacBook Air with CPU
+inference. It warmed up each method with the first five held-out queries
+before timing the full split for that method. It used nearest-rank p95. Exact
+Recall@10 was calculated on the final ranking. Exact Recall@20 also measures
+shortlist coverage because reranking preserves the set in the top 20. The
+[archived CSV benchmark implementation](https://github.com/soyRex-codes/Product_Search_Engine_Project1/blob/ab4c69302b762690ec28a266b55860ce0c1f6a5f/product_search/benchmark.py)
+defines the protocol that produced the saved timings.
 
-- Development queries: 250
-- Held-out evaluation queries: 1,000
-- Random seed for dataset preparation: 42
-- Selected RRF constant: 1
-- Selected reranking shortlist size: 20
-- Dense model: all-MiniLM-L6-v2
-- Cross-encoder: ms-marco-MiniLM-L6-v2
-- Device: CPU
-- Hardware: Apple Silicon MacBook Air
-- Python version: 3.12.16
-- Warm-up queries: 5
+## Run the primary evaluation
 
-## Installation
-
-After setting up the Python virtual environment, install the benchmark dependencies:
-
-```bash
-python -m pip install -r requirements-benchmark.txt
-```
-
-The prepared ESCI dataset must be available in `data/prepared/`.
-
-## Running the Benchmark
+From the repository root with the environment and prepared data described in
+[README.md](README.md):
 
 ```bash
-python -m product_search.benchmark
+python -m product_search.evaluate_primary --output data/primary-run
+python -m product_search.visualize_results --run-dir data/primary-run --output-dir data/primary-run/figures
 ```
 
-The final benchmark evaluates all five ranking methods using the same held-out query candidate pools.
+The packaged runner uses the same settings, query pools, pinned models, ranking
+functions, warm-up sequence, and metric definitions. It shares setup before
+timing the methods. The archived run also timed query ranking separately from
+setup. The command saves the measured environment in `run.json`. Timing
+and some neural rank orders can vary across environments. Use the archived
+CSV records for the report's measurements. Choose a new output directory
+for each repeat.
 
-## Statistical Analysis
+The runner writes five per-query CSVs, two aggregate tables, and 95% paired
+bootstrap confidence intervals. It uses 10,000 resamples with seed 42. Each
+confidence interval is unadjusted for multiple comparisons.
+
+## Additional examples from the c=10 run
+
+The report appendix uses the separate `c=10`, `K=20` JSONL experiment on the
+same judged pools. Its [development settings](reports/development-tuning/summary.json),
+[held-out results](reports/held-out-evaluation/summary.json), and
+[Exact product ranks](reports/held-out-evaluation/exact_product_ranks.csv)
+are included for reference. That run warmed up on one development query,
+used linear interpolation for p95, and computed Exact Recall@10 from the
+first-stage ranking.
 
 ```bash
-python -m product_search.statistics
+python -m product_search.evaluate --output data/c10-examples-run
 ```
-
-The statistical analysis uses paired bootstrap resampling with 10,000 iterations, random seed 42, and individual 95% confidence intervals for differences in mean nDCG\@10. No multiple-comparison correction is applied.
-
-## Error Analysis
-
-```bash
-python -m product_search.error_analysis
-```
-
-The error analysis examines changes in per-query ranking quality, shortlist coverage, and selected product ranking examples.
-
-## Generating Figures
-
-```bash
-python -m product_search.visualize_results
-```
-
-Figures are saved in PNG and PDF formats.
-
-## Running Tests
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-All 37 tests passed in the experimental environment.
-
-## Final Results
-
-| Method             | nDCG\@10 | Precision\@5 | Recall\@10 | Recall\@20 | Median latency (ms) | P95 latency (ms) |
-| ------------------ | -------: | -----------: | ---------: | ---------: | ------------------: | ---------------: |
-| BM25               |   0.7004 |       0.5454 |     0.6760 |     0.9325 |              0.0164 |           0.0420 |
-| Dense              |   0.7102 |       0.5586 |     0.6813 |     0.9342 |              2.4419 |           3.0130 |
-| Hybrid             |   0.7189 |       0.5648 |     0.6926 |     0.9340 |              2.2539 |           2.5005 |
-| BM25 + Reranking   |   0.7339 |       0.5872 |     0.7016 |     0.9325 |             86.7491 |         144.1241 |
-| Hybrid + Reranking |   0.7350 |       0.5882 |     0.7028 |     0.9340 |             88.9544 |         144.7648 |
-
-## Main Findings
-
-The Hybrid retrieval improved ranking quality compared with BM25 and dense retrieval. Cross-encoder reranking further improved relevance but introduced additional computational costs.
-
-Hybrid with reranking achieved the highest average nDCG\@10. However, its improvement over BM25 with reranking was not statistically significant.
-
-The experiments also included a separate analysis of 179 queries with more than 20 candidates to investigate the importance of first-stage shortlist selection.
-
-The reported latency measures ranking operations over supplied candidate pools, excluding the offline model and index preparation. These measurements do not represent full production search engine response times.
-
-## Results Directory
-
-- `results/final/`: Final per-query results, comparison tables, and bootstrap confidence intervals.
-- `results/tuning/`: Development parameter tuning results.
-- `results/error_analysis/`: Query comparisons and shortlist analysis.
-- `results/figures/`: Generated research figures.
-
-## Benchmark Contribution
-
-Girishya Guillaume — evaluation metrics, benchmark implementation, experimental evaluation, statistical analysis, error analysis, and visualization.

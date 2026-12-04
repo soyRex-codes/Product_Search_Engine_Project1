@@ -3,23 +3,22 @@
 ## Start here
 
 The project compares five product rankers on the same judged products for each query.
-To inspect the completed experiment immediately, open
-[quality and latency](reports/held-out-evaluation/quality_latency.png),
-[paired comparisons](reports/held-out-evaluation/paired_differences.png), or
-[the numeric summary](reports/held-out-evaluation/summary.json).
+The final report uses the archived `c=1`, `K=20` CSV evaluation. See
+[the results table](results/final/full_summary.csv),
+[the relevance and latency figure](results/figures/03_relevance_latency_tradeoff.pdf),
+and [the paired comparisons](results/figures/06_bootstrap_full.pdf).
+The separate `c=10` experiment supplies additional examples in the appendix.
 
-To run the code, extract the submission ZIP and open a terminal in the folder
-containing this README. These commands use macOS/Linux and Python 3.14.6
-(the version used for the reported results). On Windows, activate the environment
+To run the code, open a terminal at the repository root. These commands use macOS/Linux and Python 3.14 with the pinned submission dependencies. On Windows, activate the environment
 with `.venv\Scripts\activate` in Command Prompt.
 
-**1. Set up Python and prepare the data.** The initial run needs internet access
-for the ESCI files and the two Hugging Face models.
+**1. Install the dependencies and prepare the data.** The first run needs
+internet access for the Python packages, ESCI files, and model weights.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-data.txt sentence-transformers==6.3.0
+python -m pip install -r requirements-benchmark.txt
 python scripts/download_esci.py
 python scripts/validate_esci.py
 python scripts/verify_prepared.py
@@ -30,20 +29,18 @@ python scripts/verify_prepared.py
 | Goal | Command | What to look for |
 |---|---|---|
 | Try the five-mode catalog demo | `python -m product_search demo` | Open http://127.0.0.1:8000/ and choose a ranking method. Stop the demo with Ctrl+C. |
-| Check the benchmark setup | `python -m product_search.tune --limit 2 --output data/setup-check` | A two-query summary after the models load and product vectors are prepared. |
-| Repeat development tuning | `python -m product_search.tune --output data/dev-run` | Settings and timings for 250 development queries. |
-| Reproduce the final comparison | `python -m product_search.evaluate --output data/test-run` | Five rankings per test query in `queries.jsonl`, plus `summary.json`. |
+| Reproduce the primary held-out comparison | `python -m product_search.evaluate_primary --output data/primary-run` | Five ranking CSVs, two summary tables, and paired intervals. |
 
-Use a new output folder for each run. The final comparison reads the submitted
-development settings (`c=10`, `K=20`). The demo searches a catalog freely.
-The reported relevance metrics use each query’s supplied judged candidates.
+Each run needs a new output folder. The primary evaluator and the catalog demo
+read the same frozen settings (`c=1`, `K=20`) from
+`results/primary-settings.json`. The benchmark measures ranking on judged
+candidate pools. The browser demo searches the development catalog.
 
-**3. Recreate the submitted figures (optional).** The plotting script reads the
-saved summary in `reports/held-out-evaluation/` and writes PDF and PNG figures there.
+**3. Generate figures from a fresh run (optional).** The held-out figures
+use your new CSVs. The tuning figures use the archived development CSVs.
 
 ```bash
-python -m pip install matplotlib==3.11.0
-python scripts/plot_evaluation.py
+python -m product_search.visualize_results --run-dir data/primary-run --output-dir data/primary-run/figures
 ```
 
 ## Repository guide
@@ -53,6 +50,7 @@ python scripts/plot_evaluation.py
 | `scripts/download_esci.py` | Downloads and verifies the pinned raw dataset. |
 | `scripts/validate_esci.py` | Checks the raw data and writes the fixed development and evaluation samples. |
 | `scripts/verify_prepared.py` | Independently checks the exported rows against the raw data. |
+| `scripts/plot_evaluation.py`, `scripts/analyze_errors.py` | Generate figures and trace Exact matches for the separate c=10 JSONL run. |
 | `scripts/inspect_search.py` | Walks through the ASUS charger query in Spyder, from judged product text to full-catalog rankings. |
 | `product_search/esci.py` | Reads prepared product text and candidate pools for the rankers. |
 | `product_search/bm25.py` | Tokenizes text, builds the shared inverted index, and scores and orders products. |
@@ -62,6 +60,9 @@ python scripts/plot_evaluation.py
 | `product_search/__main__.py` | Runs the development baseline, exports rankings, or starts the demo. |
 | `product_search/demo.py`, `product_search/static/` | Serve the demo's form, ranked products, and ranking time. |
 | `product_search/demo_rankers.py` | Runs the five ranking modes on the shared demo catalog and initializes the pretrained models. |
+| `product_search/evaluate_primary.py` | Runs the primary `c=1` held-out comparison and writes CSV outputs. |
+| `product_search/tune.py`, `product_search/evaluate.py` | Compare settings on development queries and run the separate JSONL held-out comparison. |
+| `tests/test_benchmark.py` | Checks judgment loading, per-query records, metric summaries, and paired comparisons. |
 | `tests/test_bm25.py`, `tests/test_integration.py` | Check scoring, prepared-data loading, and the demo. |
 | `tests/test_dense_cache.py` | Checks cache reuse, rebuilding after catalog or model changes, and recovery from damaged files. |
 | `tests/test_dense_smoke.py` | Checks candidate ranking and top-five retrieval on the 16-product ASUS charger sample. |
@@ -106,7 +107,7 @@ python -m product_search demo
 
 Open [the local search demo](http://127.0.0.1:8000/). It searches the distinct development products and shows up to 20 ranked results with server-side ranking time. Choose BM25, dense cosine, hybrid RRF, BM25 with cross-encoder reranking, or hybrid with cross-encoder reranking. Try `brother tn850 toner`, `asus x55c charger`, or `iphone 11 pro leather case`. The form retains the query when you switch modes and search again.
 
-Install the model dependencies with `python -m pip install -r requirements-benchmark.txt`. The first startup downloads the pinned models, caches development product embeddings, and warms up the rankers before opening the server. Later runs reuse compatible embeddings. The demo reads the frozen RRF constant and shortlist size from `reports/development-tuning/summary.json`. Its hybrid mode fuses up to 100 products from each retrieval method. The two reranked modes show rank positions because shortlist scores and first-stage scores use different scales.
+Install the model dependencies with `python -m pip install -r requirements-benchmark.txt`. The first startup downloads the pinned models, caches development product embeddings, and warms up the rankers before opening the server. Later runs reuse compatible embeddings. The demo reads the primary RRF constant and shortlist size from `results/primary-settings.json`. Its hybrid mode fuses up to 100 products from each retrieval method. The two reranked modes show rank positions because shortlist scores and first-stage scores use different scales.
 
 Use `demo --bm25-only` to run with just DuckDB. Use `--data-dir` before the subcommand to point to another prepared-data folder or `demo --port 8001` to change the port. The demo timing is for catalog ranking on the local machine. The held-out benchmark times ranking within supplied judged candidate pools.
 
@@ -160,7 +161,7 @@ Run from the repository root with the project environment active:
 
 ```bash
 python -m pip install sentence-transformers==6.3.0
-python -m product_search.catalog "asus x55c charger" "brother tn850 toner" "iphone 11 pro leather case" --output data/catalog-smoke.jsonl
+python -m product_search.catalog "asus x55c charger" "brother tn850 toner" "iphone 11 pro leather case" --c 1 --output data/catalog-smoke.jsonl
 ```
 
 Use a new output filename for each run. The catalog contains distinct US products
@@ -194,15 +195,20 @@ order. In Variable Explorer, open `candidate_table` for the 16 judged products,
 to see the full-catalog hybrid results for the same query. To print the
 walkthrough in Terminal, run `python scripts/inspect_search.py`.
 
-## Tune the rankers on development queries
+## Reproduce the separate c=10 development sweep
+
+The following commands support the additional examples in the appendix. The
+[primary sweep](results/fusion_tuning.csv) and [shortlist results](results/shortlist_tuning.csv)
+were saved by the earlier CSV benchmark. The primary evaluator uses the frozen
+settings from that sweep.
 
 From the repository root, activate the project environment, prepare the two
-Parquet files, and install the sentence-transformers version listed above.
+Parquet files, and install `requirements-benchmark.txt`.
 Start with a two-query check. Each command needs a new output directory.
 
 ```bash
 python -m product_search.tune --limit 2 --output data/tuning-smoke
-python -m product_search.tune --output reports/development-repeat
+python -m product_search.tune --output data/development-repeat
 ```
 
 The full run evaluates all 250 development queries against their supplied
@@ -230,19 +236,16 @@ the embedding cache, evaluation, and writing files happen outside the timer.
 Product encoding time is zero on a cache hit. The two-query check uses the same
 code, but only the full development run should be used to select settings.
 
-## Run the held-out comparison
+## Run the primary held-out comparison
 
-From the project root with the project environment active, run:
+From the repository root with the environment active on macOS or Linux:
 
 ```bash
-python -m product_search.evaluate --output reports/held-out-evaluation
+benchmark_run=$(mktemp -d data/benchmark.XXXXXXXX)
+python -m product_search.evaluate_primary --output "$benchmark_run/primary"
 ```
 
-Use a new output folder for each run. The runner reads the frozen settings
-from `reports/development-tuning/summary.json`, warms up on a development
-query, and measures five systems on all 1,000 evaluation queries. It prints
-progress every 25 queries. The final `summary.json` includes results for all
-queries and for pools larger than K. The paired 95% intervals use 10,000
-bootstrap samples of query IDs. A positive difference favors the named system
-over its baseline. The 5,000 lines in `queries.jsonl` contain the rankings,
-metrics, and response times behind those summaries.
+The command writes 5,000 query rankings across five CSVs, full and subset
+summaries, bootstrap intervals, and runtime metadata to the new directory.
+See the [benchmark guide](BENCHMARK.md) for archive paths, figures, and the
+separate `c=10` examples.

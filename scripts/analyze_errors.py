@@ -1,6 +1,7 @@
 # CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """Trace each Exact product through retrieval and reranking for pools larger than K."""
 
+import argparse
 import csv
 import json
 from collections import Counter
@@ -12,7 +13,10 @@ import duckdb
 def main():
     """Join saved ranks to human judgments and export one row per Exact pair and system."""
     root = Path(__file__).resolve().parents[1]
-    folder = root / "reports/held-out-evaluation"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-dir", type=Path, default=root / "reports/held-out-evaluation",
+                        help="Directory containing summary.json and queries.jsonl (default: archived report run)")
+    folder = parser.parse_args().run_dir
     k = json.loads((folder / "summary.json").read_text())["selected_k"]
     with duckdb.connect() as db:
         exact = db.execute("""

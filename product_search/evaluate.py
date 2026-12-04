@@ -1,5 +1,5 @@
-# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
-"""Evaluate all five rankers using the settings selected on development queries."""
+# CSC734 team: Rajkumar Kushwaha, Girishya Guillaume, and Waqar Shahbano
+"""Evaluate the separate JSONL comparison used for the c=10 examples."""
 
 import argparse
 import json

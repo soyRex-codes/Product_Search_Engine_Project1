@@ -1,13 +1,14 @@
+# CSC734 team: Rajkumar Kushwaha, Girishya Guillaume, and Waqar Shahbano
 """demo_rankers.py connects the five search modes to a shared demo catalog.
 
 The browser uses the existing BM25, dense, fusion, and reranking functions.
 Model setup happens once, before the HTTP server measures any searches.
 """
 
-import json
 from collections.abc import Callable
 from pathlib import Path
 
+from .benchmark import load_primary_settings
 from .bm25 import BM25Index, Product, RankedProduct
 from .hybrid import fuse_retrieved
 from .reranker import rerank_shortlist
@@ -30,11 +31,13 @@ def build_demo_rankers(
 
     def hybrid(query: str, limit: int = RESULT_LIMIT) -> list[RankedProduct]:
         # Catalog search fuses two separately retrieved lists, which can differ in membership.
+        """Retrieve lexical and dense matches and fuse their rankings."""
         lexical = bm25.search(query, limit=depth)
         semantic = dense.search(query, limit=depth)
         return fuse_retrieved(lexical, semantic, c=c, limit=limit)
 
     def rerank(query: str, initial: list[RankedProduct]) -> list[RankedProduct]:
+        """Score the first K results with the cross-encoder and return the requested depth."""
         return rerank_shortlist(
             query, initial, bm25.product, cross_encoder, k=shortlist_size
         )[:RESULT_LIMIT]
@@ -51,7 +54,7 @@ def build_demo_rankers(
 def load_demo_rankers(
     bm25: BM25Index, products: list[Product], cache_dir: Path
 ) -> dict[str, CatalogRanker]:
-    """Load the pinned models and frozen settings from the development run."""
+    """Load the pinned models and archived primary settings."""
     # Keep these imports local so the lexical demo can run with just DuckDB.
     import torch
     from sentence_transformers import CrossEncoder
@@ -60,8 +63,7 @@ def load_demo_rankers(
     from .dense import DenseIndex
     from .tune import CROSS_MODEL, CROSS_REV
 
-    config_path = Path(__file__).resolve().parents[1] / "reports/development-tuning/summary.json"
-    config = json.loads(config_path.read_text())
+    config = load_primary_settings()
     torch.set_num_threads(4)
     try:
         checkpoint = snapshot_download(MODEL, revision=REVISION, local_files_only=True)

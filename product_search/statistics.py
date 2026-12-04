@@ -1,3 +1,5 @@
+# CSC734 team: Rajkumar Kushwaha, Girishya Guillaume, and Waqar Shahbano
+"""Compare primary CSV rankings with paired bootstrap intervals."""
 
 import csv
 from pathlib import Path
@@ -85,10 +87,8 @@ def paired_bootstrap(results_a, results_b,
     }
 
 
-def run_statistical_analysis():
-
-    directory = Path("results/final")
-
+def run_statistical_analysis(directory=Path("results/final")):
+    """Write paired intervals for the given set of benchmark CSVs."""
     methods = {
         "BM25": "bm25.csv",
         "Dense": "dense.csv",
