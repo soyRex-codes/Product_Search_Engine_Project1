@@ -646,35 +646,84 @@ def tune_shortlist_size(data_dir, c=1):
     return tuning_results
 
 
-if __name__ == "__main__":
+def run_final_evaluation(data_dir):
+    """ very very important, this is important for evaluating all our five ranking methods on held-out queries.
+    This will run the final evaluation on the held-out evaluation queries, using the best hyperparameters found during development.
+    The results will be saved to CSV files for further analysis and comparison."""
 
-    results = run_hybrid_benchmark(
-        "data/prepared",
-        split="development",
-        k=20,
-        c=1
-    )
+    k = 20
+    c = 1
 
-    print("\nFull Development Results")
-    print("-" * 40)
+    experiments = [
+        ("BM25", run_bm25_benchmark, {}),
+        ("Dense", run_dense_benchmark, {}),
+        ("Hybrid", run_hybrid_benchmark, {"c": c}),
+        ("BM25 + Reranking", run_bm25_rerank_benchmark, {}),
+        ("Hybrid + Reranking", run_hybrid_rerank_benchmark, {"c": c})
+    ]
 
-    summary = summarize_results(results)
+    full_summaries = []
+    subset_summaries = []
 
-    for metric, value in summary.items():
-        print(metric, ":", value)
+    for method, benchmark, settings in experiments:
 
-    print("\nQueries with more than 20 candidates")
-    print("-" * 40)
+        print(f"\nEvaluating: {method}")
+        print("-" * 50)
 
-    subset_summary = summarize_subset(results, k=20)
+        results = benchmark(
+            data_dir,
+            split="evaluation",
+            k=k,
+            **settings
+        )
 
-    if subset_summary:
-        for metric, value in subset_summary.items():
-            print(metric, ":", value)
-    else:
-        print("No queries in this subset")
+        if len(results) != 1000:
+            raise ValueError("Expected 1000 evaluation queries")
 
+        # Summarize all evaluation queries
+        summary = summarize_results(results)
+        summary["method"] = method
+
+        full_summaries.append(summary)
+
+        for metric, value in summary.items():
+            if isinstance(value, float):
+                print(metric, ":", round(value, 6))
+            else:
+                print(metric, ":", value)
+
+        # Summarize queries with more than 20 candidates
+        subset = summarize_subset(results, k=k)
+
+        if subset:
+            subset["method"] = method
+            subset_summaries.append(subset)
+
+        # Save individual query results
+        filename = method.lower().replace(" + ", "_")
+        filename = filename.replace(" ", "_")
+
+        save_results(
+            results,
+            f"results/final/{filename}.csv"
+        )
+
+    # Save the comparison tables
     save_results(
-        results,
-        "results/hybrid_development_verified.csv"
+        full_summaries,
+        "results/final/full_summary.csv"
     )
+
+    if subset_summaries:
+        save_results(
+            subset_summaries,
+            "results/final/subset_summary.csv"
+        )
+
+    print("\nFinal evaluation completed.")
+
+    return full_summaries, subset_summaries
+
+
+if __name__ == "__main__":
+    run_final_evaluation("data/prepared")
