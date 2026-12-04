@@ -9,6 +9,7 @@ from huggingface_hub import snapshot_download
 from sentence_transformers import SentenceTransformer, CrossEncoder
 from .bm25 import BM25Index
 from .dense import DenseIndex
+from .reranker import rerank_shortlist
 from .hybrid import reciprocal_rank_fusion
 from .catalog import MODEL, REVISION
 from .esci import build_benchmark_index, load_query_pools, load_products
