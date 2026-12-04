@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """validate_esci.py audits the downloaded ESCI files and exports fixed samples.
 
 It joins queries to products, prepares the indexing text, and writes the

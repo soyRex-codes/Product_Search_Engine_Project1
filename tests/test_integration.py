@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """test_integration.py checks the data and HTTP boundaries around BM25.
 
 It creates tiny Parquet fixtures and starts a loopback server to exercise the

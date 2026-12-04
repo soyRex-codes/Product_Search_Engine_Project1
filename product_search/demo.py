@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """demo.py serves the local BM25 search page.
 
 It receives the development index from __main__.py, validates incoming

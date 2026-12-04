@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """Check that catalog changes trigger encoding and repeated runs reuse the cache."""
 
 import unittest

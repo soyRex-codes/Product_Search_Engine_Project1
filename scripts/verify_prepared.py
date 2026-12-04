@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """verify_prepared.py checks the exported samples against the raw ESCI files.
 
 It rebuilds the expected query selection and product join independently,

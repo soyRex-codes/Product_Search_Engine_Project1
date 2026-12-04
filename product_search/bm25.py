@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """bm25.py builds the inverted index and ranks products with Okapi BM25.
 
 It contains the shared tokenizer, the product and ranking records, and
