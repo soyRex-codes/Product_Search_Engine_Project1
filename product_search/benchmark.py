@@ -18,6 +18,9 @@ from .dense import DenseIndex
 from .esci import load_products
 from .catalog import MODEL, REVISION
 
+from .bm25 import BM25Index
+from .hybrid import reciprocal_rank_fusions
+
 def load_judgments(path):
     """I am loading relevance labels for each query and product. at this point there is no need for any additional processing or filtering of the data.
     I am simply loading the data as is and returning it as a dictionary of dictionaries, where the outer dictionary is keyed by query_id and
@@ -185,6 +188,65 @@ def run_dense_benchmark(data_dir, split="development", k=10):
         k
     )
 
+
+
+def run_hybrid_benchmark(data_dir, split="development", k=10, c=60):
+    """Prepare BM25 and dense ranking for hybrid evaluation."""
+
+    data_dir = Path(data_dir)
+    dataset_path = data_dir / f"{split}.parquet"
+
+    products = load_products(
+        data_dir / "development.parquet",
+        data_dir / "evaluation.parquet"
+    )
+
+    # Build the BM25 index
+    bm25_index = BM25Index(products)
+
+    # Load the dense ranking model
+    checkpoint = snapshot_download(
+        MODEL,
+        revision=REVISION
+    )
+
+    model = SentenceTransformer(checkpoint, device="cpu")
+
+    dense_index = DenseIndex(
+        model,
+        products,
+        batch_size=16,
+        cache_dir=data_dir.parent / "embedding-cache",
+        model_key=f"{MODEL}@{REVISION}"
+    )
+
+    print("Embedding cache hit:", dense_index.cache_hit)
+    print("RRF constant:", c)
+
+    queries = load_query_pools(dataset_path)
+    judgments = load_judgments(dataset_path)
+
+    # Combine both rankings using RRF
+    def hybrid_ranker(query, candidate_ids):
+        bm25_ranking = bm25_index.rank_candidates(
+            query, candidate_ids
+        )
+
+        dense_ranking = dense_index.rank_candidates(
+            query, candidate_ids
+        )
+
+        return reciprocal_rank_fusion(
+            bm25_ranking, dense_ranking, c
+        )
+
+    return run_benchmark(
+        hybrid_ranker,
+        "Hybrid",
+        queries,
+        judgments,
+        k
+    )
 
 
 def summarize_results(results):
