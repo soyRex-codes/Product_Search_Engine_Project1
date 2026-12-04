@@ -172,7 +172,8 @@ def save_results(results, output_path):
 
     print("Results saved to:", output_path)
 
-
+# mainly for debugging purposes, this function evaluates 
+# BM25 on the first development query and prints the results to the console.
 def test_single_query():
     """this function evaluates BM25 on the first development query."""
 
@@ -208,5 +209,29 @@ def test_single_query():
 
     for metric, value in results.items():
         print(metric, ":", round(value, 4))
+
+if __name__ == "__main__":
+
+    results = run_bm25_benchmark(
+        "data/prepared",
+        split="development",
+        k=10
+    )
+
+    summary = summarize_results(results)
+
+    print("\nBM25 Development Benchmark")
+    print("-" * 40)
+
+    for metric, value in summary.items():
+        if isinstance(value, float):
+            print(metric, ":", round(value, 6))
+        else:
+            print(metric, ":", value)
+
+    save_results(
+        results,
+        "results/bm25_development.csv"
+    )
 
 
