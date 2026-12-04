@@ -1,4 +1,4 @@
-# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
+# CSC734 team: Rajkumar Kushwaha, Girishya Guillaume, and Waqar Shahbano
 """Check benchmark judgment loading, ranking records, and held-out summaries.
 
 The tests use small fixtures and stand-in rankers so they need no ESCI download
@@ -42,9 +42,10 @@ class BenchmarkTests(unittest.TestCase):
         if any(importlib.util.find_spec(name) is None for name in
                ("numpy", "torch", "sentence_transformers")):
             raise unittest.SkipTest("Install requirements-benchmark.txt to test the evaluation runner.")
-        from product_search import evaluate, tune
+        from product_search import evaluate, evaluate_primary, tune
 
         cls.evaluate = evaluate
+        cls.evaluate_primary = evaluate_primary
         cls.tune = tune
 
     def setUp(self):
@@ -81,6 +82,32 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(row["recall10"], 0.0)
         self.assertEqual(row["recall20"], 1.0)
         self.assertGreaterEqual(row["latency_ms"], 0.0)
+
+    def test_primary_csv_warms_up_five_queries_and_uses_final_recall(self):
+        pools = [QueryPool(i, self.pool.query, self.first_ids) for i in range(1, 7)]
+        judgments = {pool.query_id: self.judgments[1] for pool in pools}
+        final = [RankedProduct(pid, 1.0) for pid in self.final_ids]
+        first = [RankedProduct(pid, 1.0) for pid in self.first_ids]
+
+        with patch.object(self.evaluate_primary, "rank", return_value=(final, first)) as rank:
+            rows = self.evaluate_primary.measure_system(
+                pools, judgments, (), "hybrid_reranked", "Hybrid + Reranking", c=1, k=20
+            )
+
+        self.assertEqual([call.args[0] for call in rank.call_args_list], pools[:5] + pools)
+        self.assertTrue(all(call.args[1:] == ("hybrid_reranked", 1, 20) for call in rank.call_args_list))
+        self.assertEqual(len(rows), 6)
+        self.assertEqual(rows[0]["recall_at_10"], 1.0)
+        self.assertEqual(rows[0]["recall_at_k"], 1.0)
+
+    def test_primary_csv_summary_uses_nearest_rank_for_p95(self):
+        exact = dict(ndcg_at_10=1.0, precision_at_5=0.2, recall_at_10=1.0,
+                     recall_at_k=1.0, total_exact=1, latency_ms=10.0)
+        substitute = dict(exact, total_exact=0, recall_at_10=0.0, recall_at_k=0.0, latency_ms=20.0)
+        summary = self.evaluate_primary.summarize([exact, substitute], "Hybrid")
+        self.assertEqual(summary["median_latency_ms"], 15.0)
+        self.assertEqual(summary["p95_latency_ms"], 20.0)
+        self.assertEqual(summary["mean_recall_at_10"], 1.0)
 
     def test_rejects_missing_duplicate_and_unknown_products(self):
         for ids in (

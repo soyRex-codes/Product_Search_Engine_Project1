@@ -1,5 +1,7 @@
+# CSC734 team: Rajkumar Kushwaha, Girishya Guillaume, and Waqar Shahbano
+"""Generate plots from primary benchmark and tuning CSVs."""
 
-# just a script to visualize the results of our ranking methods and compare their performance.
+import argparse
 import csv
 from pathlib import Path
 
@@ -8,7 +10,6 @@ import matplotlib.pyplot as plt
 
 
 OUTPUT_DIR = Path("results/figures")
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 METHODS = [
     "BM25",
@@ -220,12 +221,10 @@ def plot_shortlist():
     save_figure(fig, "05_shortlist_tuning")
 
 
-def plot_bootstrap():
+def plot_bootstrap(path=Path("results/final/bootstrap_results.csv")):
     """Plot paired bootstrap confidence intervals."""
 
-    rows = load_csv(
-        "results/final/bootstrap_results.csv"
-    )
+    rows = load_csv(path)
 
     for dataset in ["Full", "Subset"]:
 
@@ -277,16 +276,24 @@ def plot_bootstrap():
 
 
 def main():
+    """Read benchmark and tuning CSVs and write the report figures."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-dir", type=Path, default=Path("results/final"))
+    parser.add_argument("--output-dir", type=Path, default=Path("results/figures"))
+    args = parser.parse_args()
 
-    full = load_csv("results/final/full_summary.csv")
-    subset = load_csv("results/final/subset_summary.csv")
+    global OUTPUT_DIR
+    OUTPUT_DIR = args.output_dir
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    full = load_csv(args.run_dir / "full_summary.csv")
+    subset = load_csv(args.run_dir / "subset_summary.csv")
 
     plot_ndcg(full, subset)
     plot_latency(full)
     plot_tradeoff(full)
     plot_fusion()
     plot_shortlist()
-    plot_bootstrap()
+    plot_bootstrap(args.run_dir / "bootstrap_results.csv")
 
     print("\nAll figures generated successfully.")
 

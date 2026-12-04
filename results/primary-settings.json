@@ -1,0 +1,18 @@
+{
+  "selected_c": 1,
+  "selected_k": 20,
+  "development_queries": 250,
+  "fusion_candidates": [
+    1,
+    10,
+    20,
+    40,
+    60,
+    100
+  ],
+  "shortlist_candidates": [
+    10,
+    20
+  ],
+  "archived_source_commit": "ab4c69302b762690ec28a266b55860ce0c1f6a5f"
+}
