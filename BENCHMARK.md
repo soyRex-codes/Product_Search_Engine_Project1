@@ -1,106 +1,88 @@
 # Product Search Benchmark
 
-## Overview
+## Final report source
 
-This benchmark evaluates five product search configurations using the Amazon ESCI dataset:
+Use the archived JSONL evaluation with RRF `c=10` and shortlist size `K=20`
+for the final report's tables, figures, and error analysis. The development
+summary and per-query records show how the settings were selected on 250 queries.
+The held-out run applies those settings to 1,000 ESCI queries and all 19,815
+judged query–product pairs. Each of the five systems ranks the same candidates
+for a query.
 
-- BM25
-- Dense retrieval
-- Hybrid retrieval using Reciprocal Rank Fusion
-- BM25 with cross-encoder reranking
-- Hybrid retrieval with cross-encoder reranking
+| Report material | Source |
+|---|---|
+| Development selection and measurements | [Development summary](reports/development-tuning/summary.json) and [per-query records](reports/development-tuning/queries.jsonl) |
+| Held-out tables and paired confidence intervals | [Held-out summary](reports/held-out-evaluation/summary.json) |
+| Held-out rankings, metric values, and timings | [Held-out per-query records](reports/held-out-evaluation/queries.jsonl) |
+| Report figures | [Ranking quality and latency](reports/held-out-evaluation/quality_latency.pdf) and [paired differences](reports/held-out-evaluation/paired_differences.pdf) |
+| Error analysis | [Case analysis](reports/held-out-evaluation/error_analysis.md) and [Exact product ranks](reports/held-out-evaluation/exact_product_ranks.csv) |
 
-## Experimental Setup
+The earlier `c=1` CSV benchmark and its associated analyses and figures are
+preserved under [`results/`](results/). Keep its measurements separate when
+preparing the report.
 
-- Development queries: 250
-- Held-out evaluation queries: 1,000
-- Random seed for dataset preparation: 42
-- Selected RRF constant: 1
-- Selected reranking shortlist size: 20
-- Dense model: all-MiniLM-L6-v2
-- Cross-encoder: ms-marco-MiniLM-L6-v2
-- Device: CPU
-- Hardware: Apple Silicon MacBook Air
-- Python version: 3.12.16
-- Warm-up queries: 5
+## Reproduce the held-out run
 
-## Installation
-
-After setting up the Python virtual environment, install the benchmark dependencies:
+Run from the repository root in a macOS or Linux terminal. The archived run used
+Python 3.14.6 on Apple Silicon, on CPU with four PyTorch threads. The first run
+needs internet access for the ESCI dataset and two pinned model checkpoints.
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements-benchmark.txt
+python scripts/download_esci.py
+python scripts/validate_esci.py
+python scripts/verify_prepared.py
 ```
 
-The prepared ESCI dataset must be available in `data/prepared/`.
-
-## Running the Benchmark
+With the environment active, run the evaluator and generate the figures and Exact
+product analysis from its output. The parent directory is unique on every
+invocation, and the evaluator creates the `held-out` subdirectory.
 
 ```bash
-python -m product_search.benchmark
+benchmark_run=$(mktemp -d data/benchmark.XXXXXXXX)
+python -m product_search.evaluate --output "$benchmark_run/held-out"
+python scripts/plot_evaluation.py --run-dir "$benchmark_run/held-out"
+python scripts/analyze_errors.py --run-dir "$benchmark_run/held-out"
 ```
 
-The final benchmark evaluates all five ranking methods using the same held-out query candidate pools.
+The evaluator always reads the committed settings from
+`reports/development-tuning/summary.json`. It warms up each ranker on one
+development query and then measures all five systems on each held-out query.
+It writes 5,000 ranking records to `queries.jsonl` and aggregate metrics and
+bootstrap intervals to `summary.json`. The summary covers the full test sample
+and the 179 queries with more than 20 candidates. The plotting script writes
+PNG and PDF files beside the summary. The error analysis joins the rankings to
+the prepared judgments and writes `exact_product_ranks.csv` there too.
 
-## Statistical Analysis
+Query latency covers each system's ranking work within the judged candidate pool.
+Index construction, model loading, offline embedding work, and metric calculation
+are outside the timer. A new run measures latency on the machine running it, and
+neural rankings can vary slightly across environments. Use the archived
+measurements for the report.
 
-```bash
-python -m product_search.statistics
-```
+Run the tests with `python -m unittest discover -s tests -v`. The dense-model
+smoke test uses the prepared development data and the cached dense checkpoint,
+which the evaluator downloads on its first run.
 
-The statistical analysis uses paired bootstrap resampling with 10,000 iterations, random seed 42, and individual 95% confidence intervals for differences in mean nDCG\@10. No multiple-comparison correction is applied.
+## Archived held-out results
 
-## Error Analysis
+| Method | nDCG@10 | Exact Precision@5 | First-stage Exact Recall@10 | First-stage Exact Recall@20 | Median (ms) | P95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| BM25 | 0.7004 | 0.5454 | 0.6760 | 0.9325 | 0.057 | 0.114 |
+| Dense | 0.7102 | 0.5586 | 0.6813 | 0.9342 | 7.834 | 9.829 |
+| Hybrid | 0.7184 | 0.5644 | 0.6921 | 0.9338 | 7.894 | 9.964 |
+| BM25 + reranking | 0.7339 | 0.5872 | 0.6760 | 0.9325 | 149.058 | 229.750 |
+| Hybrid + reranking | 0.7349 | 0.5882 | 0.6921 | 0.9338 | 157.504 | 231.835 |
 
-```bash
-python -m product_search.error_analysis
-```
+Hybrid plus reranking had the highest mean nDCG@10. Its mean gain over BM25 plus
+reranking was 0.00099, with a paired 95% bootstrap interval from −0.00045 to
++0.00249. That interval includes zero. The evaluator uses 10,000 paired
+resamples of query IDs with seed 42 and reports an unadjusted interval for each
+comparison.
 
-The error analysis examines changes in per-query ranking quality, shortlist coverage, and selected product ranking examples.
+## Benchmark contribution
 
-## Generating Figures
-
-```bash
-python -m product_search.visualize_results
-```
-
-Figures are saved in PNG and PDF formats.
-
-## Running Tests
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-All 37 tests passed in the experimental environment.
-
-## Final Results
-
-| Method             | nDCG\@10 | Precision\@5 | Recall\@10 | Recall\@20 | Median latency (ms) | P95 latency (ms) |
-| ------------------ | -------: | -----------: | ---------: | ---------: | ------------------: | ---------------: |
-| BM25               |   0.7004 |       0.5454 |     0.6760 |     0.9325 |              0.0164 |           0.0420 |
-| Dense              |   0.7102 |       0.5586 |     0.6813 |     0.9342 |              2.4419 |           3.0130 |
-| Hybrid             |   0.7189 |       0.5648 |     0.6926 |     0.9340 |              2.2539 |           2.5005 |
-| BM25 + Reranking   |   0.7339 |       0.5872 |     0.7016 |     0.9325 |             86.7491 |         144.1241 |
-| Hybrid + Reranking |   0.7350 |       0.5882 |     0.7028 |     0.9340 |             88.9544 |         144.7648 |
-
-## Main Findings
-
-The Hybrid retrieval improved ranking quality compared with BM25 and dense retrieval. Cross-encoder reranking further improved relevance but introduced additional computational costs.
-
-Hybrid with reranking achieved the highest average nDCG\@10. However, its improvement over BM25 with reranking was not statistically significant.
-
-The experiments also included a separate analysis of 179 queries with more than 20 candidates to investigate the importance of first-stage shortlist selection.
-
-The reported latency measures ranking operations over supplied candidate pools, excluding the offline model and index preparation. These measurements do not represent full production search engine response times.
-
-## Results Directory
-
-- `results/final/`: Final per-query results, comparison tables, and bootstrap confidence intervals.
-- `results/tuning/`: Development parameter tuning results.
-- `results/error_analysis/`: Query comparisons and shortlist analysis.
-- `results/figures/`: Generated research figures.
-
-## Benchmark Contribution
-
-Girishya Guillaume — evaluation metrics, benchmark implementation, experimental evaluation, statistical analysis, error analysis, and visualization.
+Girishya Guillaume contributed the evaluation metrics, benchmark implementation,
+experimental evaluation, statistical analysis, error analysis, and visualization.

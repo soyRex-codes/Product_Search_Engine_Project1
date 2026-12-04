@@ -6,9 +6,11 @@ The project compares five product rankers on the same judged products for each q
 To inspect the completed experiment immediately, open
 [quality and latency](reports/held-out-evaluation/quality_latency.png),
 [paired comparisons](reports/held-out-evaluation/paired_differences.png), or
-[the numeric summary](reports/held-out-evaluation/summary.json).
+[the numeric summary](reports/held-out-evaluation/summary.json). The final
+report uses this archived `c=10`, `K=20` run. The
+[benchmark guide](BENCHMARK.md) links its settings, rankings, and report figures.
 
-To run the code, extract the submission ZIP and open a terminal in the folder
+To run the code, open a terminal in the repository or extracted submission folder
 containing this README. These commands use macOS/Linux and Python 3.14.6
 (the version used for the reported results). On Windows, activate the environment
 with `.venv\Scripts\activate` in Command Prompt.
@@ -19,7 +21,7 @@ for the ESCI files and the two Hugging Face models.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-data.txt sentence-transformers==6.3.0
+python -m pip install -r requirements-benchmark.txt
 python scripts/download_esci.py
 python scripts/validate_esci.py
 python scripts/verify_prepared.py
@@ -38,12 +40,11 @@ Use a new output folder for each run. The final comparison reads the submitted
 development settings (`c=10`, `K=20`). The demo searches a catalog freely.
 The reported relevance metrics use each query’s supplied judged candidates.
 
-**3. Recreate the submitted figures (optional).** The plotting script reads the
-saved summary in `reports/held-out-evaluation/` and writes PDF and PNG figures there.
+**3. Generate figures from your held-out rerun (optional).** The plotting script
+reads the saved summary and writes PDF and PNG figures to the specified folder.
 
 ```bash
-python -m pip install matplotlib==3.11.0
-python scripts/plot_evaluation.py
+python scripts/plot_evaluation.py --run-dir data/test-run
 ```
 
 ## Repository guide
@@ -53,6 +54,7 @@ python scripts/plot_evaluation.py
 | `scripts/download_esci.py` | Downloads and verifies the pinned raw dataset. |
 | `scripts/validate_esci.py` | Checks the raw data and writes the fixed development and evaluation samples. |
 | `scripts/verify_prepared.py` | Independently checks the exported rows against the raw data. |
+| `scripts/plot_evaluation.py`, `scripts/analyze_errors.py` | Generate figures and trace Exact matches from a saved held-out run. |
 | `scripts/inspect_search.py` | Walks through the ASUS charger query in Spyder, from judged product text to full-catalog rankings. |
 | `product_search/esci.py` | Reads prepared product text and candidate pools for the rankers. |
 | `product_search/bm25.py` | Tokenizes text, builds the shared inverted index, and scores and orders products. |
@@ -62,6 +64,8 @@ python scripts/plot_evaluation.py
 | `product_search/__main__.py` | Runs the development baseline, exports rankings, or starts the demo. |
 | `product_search/demo.py`, `product_search/static/` | Serve the demo's form, ranked products, and ranking time. |
 | `product_search/demo_rankers.py` | Runs the five ranking modes on the shared demo catalog and initializes the pretrained models. |
+| `product_search/tune.py`, `product_search/evaluate.py` | Compare settings on development queries and measure the five rankers on held-out queries. |
+| `tests/test_benchmark.py` | Checks judgment loading, per-query records, metric summaries, and paired comparisons. |
 | `tests/test_bm25.py`, `tests/test_integration.py` | Check scoring, prepared-data loading, and the demo. |
 | `tests/test_dense_cache.py` | Checks cache reuse, rebuilding after catalog or model changes, and recovery from damaged files. |
 | `tests/test_dense_smoke.py` | Checks candidate ranking and top-five retrieval on the 16-product ASUS charger sample. |
@@ -197,12 +201,12 @@ walkthrough in Terminal, run `python scripts/inspect_search.py`.
 ## Tune the rankers on development queries
 
 From the repository root, activate the project environment, prepare the two
-Parquet files, and install the sentence-transformers version listed above.
+Parquet files, and install `requirements-benchmark.txt`.
 Start with a two-query check. Each command needs a new output directory.
 
 ```bash
 python -m product_search.tune --limit 2 --output data/tuning-smoke
-python -m product_search.tune --output reports/development-repeat
+python -m product_search.tune --output data/development-repeat
 ```
 
 The full run evaluates all 250 development queries against their supplied
@@ -232,17 +236,21 @@ code, but only the full development run should be used to select settings.
 
 ## Run the held-out comparison
 
-From the project root with the project environment active, run:
+From the project root in a macOS or Linux terminal with the project environment
+active, run:
 
 ```bash
-python -m product_search.evaluate --output reports/held-out-evaluation
+benchmark_run=$(mktemp -d data/benchmark.XXXXXXXX)
+python -m product_search.evaluate --output "$benchmark_run/held-out"
 ```
 
-Use a new output folder for each run. The runner reads the frozen settings
-from `reports/development-tuning/summary.json`, warms up on a development
-query, and measures five systems on all 1,000 evaluation queries. It prints
+The command creates a fresh output directory for each run. The runner reads the
+frozen settings from `reports/development-tuning/summary.json`, warms up on a
+development query, and measures five systems on all 1,000 evaluation queries. It prints
 progress every 25 queries. The final `summary.json` includes results for all
 queries and for pools larger than K. The paired 95% intervals use 10,000
 bootstrap samples of query IDs. A positive difference favors the named system
 over its baseline. The 5,000 lines in `queries.jsonl` contain the rankings,
-metrics, and response times behind those summaries.
+metrics, and response times behind those summaries. See the
+[benchmark guide](BENCHMARK.md) for the figure and error-analysis commands and
+the archived results used in the final report.
