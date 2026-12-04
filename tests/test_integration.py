@@ -17,7 +17,7 @@ import unittest
 import duckdb
 
 from product_search.bm25 import BM25Index, Product
-from product_search.demo import make_handler
+from product_search.demo import make_handler, render_page
 from product_search.esci import QueryPool, build_benchmark_index, load_query_pools
 
 
@@ -77,7 +77,13 @@ class DemoTests(unittest.TestCase):
             Product("a", "HP67 cartridge <black>", "HP67 cartridge <black> Works with selected HP printers."),
             Product("b", "HP65 cartridge", "HP65 cartridge"),
         ]
-        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(BM25Index(products)))
+        cls.index = BM25Index(products)
+        cls.rankers = {"bm25": cls.index.search}
+        for mode in ("dense", "hybrid", "bm25_reranked", "hybrid_reranked"):
+            cls.rankers[mode] = lambda query: cls.index.search("HP65")
+        cls.server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), make_handler(cls.index, rankers=cls.rankers)
+        )
         cls.thread = Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
         cls.base_url = f"http://127.0.0.1:{cls.server.server_port}"
@@ -99,6 +105,22 @@ class DemoTests(unittest.TestCase):
         self.assertNotIn('id="results-heading"', page)
         self.assertEqual(self.get("/search.css")[0], "text/css")
 
+    def test_selects_each_mode_and_keeps_it_in_example_links(self):
+        for mode in self.rankers:
+            with self.subTest(mode=mode):
+                _, page = self.get("/?" + urlencode({"q": "HP67", "mode": mode}))
+                self.assertIn(f'<option value="{mode}" selected>', page)
+                self.assertIn(f"&amp;mode={mode}", page)
+                self.assertIn('value="HP67"', page)
+                self.assertIn("ranking time", page)
+                self.assertEqual("HP65 cartridge" in page, mode != "bm25")
+                self.assertEqual('class="score"' in page, not mode.endswith("reranked"))
+
+    def test_bm25_only_homepage_hides_selector(self):
+        page = render_page(self.index, "HP67")
+        self.assertNotIn('<select id="mode"', page)
+        self.assertIn("HP67 cartridge &lt;black&gt;", page)
+
     def test_ranks_and_displays_results_with_latency(self):
         _, page = self.get("/?" + urlencode({"q": "HP67 <script>"}))
         self.assertIn("HP67 cartridge &lt;black&gt;", page)
@@ -112,6 +134,7 @@ class DemoTests(unittest.TestCase):
         self.assertIn("No matching products", self.get("/?q=unknown")[1])
         for path, status in [
             ("/missing", 404),
+            ("/?q=charger&mode=unknown", 400),
             ("/?q=" + "a" * 201, 400),
             ("/?" + "&".join(f"param{i}=value" for i in range(9)), 400),
         ]:

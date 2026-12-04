@@ -40,8 +40,8 @@ def build_demo_rankers(
         )[:RESULT_LIMIT]
 
     return {
-        "bm25": bm25.search,
-        "dense": dense.search,
+        "bm25": lambda query: bm25.search(query, limit=RESULT_LIMIT),
+        "dense": lambda query: dense.search(query, limit=RESULT_LIMIT),
         "hybrid": hybrid,
         "bm25_reranked": lambda query: rerank(query, bm25.search(query, limit=first_stage_limit)),
         "hybrid_reranked": lambda query: rerank(query, hybrid(query, first_stage_limit)),
@@ -80,6 +80,10 @@ def load_demo_rankers(
         CROSS_MODEL, revision=CROSS_REV, device="cpu",
         cache_folder=str(cache_dir / "model-cache"), model_kwargs={"disable_mmap": True},
     )
-    return build_demo_rankers(
+    rankers = build_demo_rankers(
         bm25, dense, cross_encoder, c=config["selected_c"], shortlist_size=config["selected_k"],
     )
+    # Warm up each mode before the first browser request is timed.
+    for rank in rankers.values():
+        rank("asus x55c charger")
+    return rankers

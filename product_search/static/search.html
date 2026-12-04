@@ -19,6 +19,7 @@
     <section class="search" aria-labelledby="search-heading">
       <h1 id="search-heading">Search the catalog</h1>
       <form action="/" method="get" role="search">
+        $mode_control
         <label for="query">Product name or model number</label>
         <div class="search-input">
           <input type="search" name="q" id="query" value="$query" placeholder="e.g. Brother TN850 toner" maxlength="200" required>
@@ -27,9 +28,9 @@
       </form>
       <div class="examples">
         <span>Try</span>
-        <a href="/?q=brother+tn850+toner">Brother TN850 toner</a>
-        <a href="/?q=asus+x55c+charger">ASUS X55C charger</a>
-        <a href="/?q=iphone+11+pro+leather+case">iPhone 11 Pro leather case</a>
+        <a href="/?q=brother+tn850+toner&amp;mode=$mode">Brother TN850 toner</a>
+        <a href="/?q=asus+x55c+charger&amp;mode=$mode">ASUS X55C charger</a>
+        <a href="/?q=iphone+11+pro+leather+case&amp;mode=$mode">iPhone 11 Pro leather case</a>
       </div>
     </section>
     $results

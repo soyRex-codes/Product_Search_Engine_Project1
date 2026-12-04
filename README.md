@@ -29,7 +29,7 @@ python scripts/verify_prepared.py
 
 | Goal | Command | What to look for |
 |---|---|---|
-| Try the interactive BM25 catalog demo | `python -m product_search demo` | Open http://127.0.0.1:8000/ in a browser. Stop the demo with Ctrl+C. |
+| Try the five-mode catalog demo | `python -m product_search demo` | Open http://127.0.0.1:8000/ and choose a ranking method. Stop the demo with Ctrl+C. |
 | Check the benchmark setup | `python -m product_search.tune --limit 2 --output data/setup-check` | A two-query summary after the models load and product vectors are prepared. |
 | Repeat development tuning | `python -m product_search.tune --output data/dev-run` | Settings and timings for 250 development queries. |
 | Reproduce the final comparison | `python -m product_search.evaluate --output data/test-run` | Five rankings per test query in `queries.jsonl`, plus `summary.json`. |
@@ -61,6 +61,7 @@ python scripts/plot_evaluation.py
 | `product_search/catalog.py` | Runs all three catalog searches and exports ranked product IDs, setup times, and query timings. |
 | `product_search/__main__.py` | Runs the development baseline, exports rankings, or starts the demo. |
 | `product_search/demo.py`, `product_search/static/` | Serve the demo's form, ranked products, and ranking time. |
+| `product_search/demo_rankers.py` | Runs the five ranking modes on the shared demo catalog and initializes the pretrained models. |
 | `tests/test_bm25.py`, `tests/test_integration.py` | Check scoring, prepared-data loading, and the demo. |
 | `tests/test_dense_cache.py` | Checks cache reuse, rebuilding after catalog or model changes, and recovery from damaged files. |
 | `tests/test_dense_smoke.py` | Checks candidate ranking and top-five retrieval on the 16-product ASUS charger sample. |
@@ -93,7 +94,7 @@ Outputs:
 
 Query selection uses a deterministic seeded hash ordering (seed 42). Product text combines the title with the first 1,000 bullet-point characters. Missing bullet points become empty strings. All original candidate labels are retained for evaluation; only `query` and `product_text` should enter model scoring. Keep evaluation queries out of tuning. The validation script uses development queries only for its BM25 smoke check.
 
-## Run the BM25 baseline and search demo
+## Run the BM25 baseline and five-mode search demo
 
 With the virtual environment activated and the prepared Parquet files in `data/prepared/`:
 
@@ -103,7 +104,11 @@ python -m product_search baseline
 python -m product_search demo
 ```
 
-Open [the local search demo](http://127.0.0.1:8000/). It searches the distinct development products and shows the first 20 lexical matches with server-side ranking time. Try `brother tn850 toner`, `asus x55c charger`, or `iphone 11 pro leather case`. Use `--data-dir` before the subcommand to point to another prepared-data folder or `demo --port 8001` to change the port.
+Open [the local search demo](http://127.0.0.1:8000/). It searches the distinct development products and shows up to 20 ranked results with server-side ranking time. Choose BM25, dense cosine, hybrid RRF, BM25 with cross-encoder reranking, or hybrid with cross-encoder reranking. Try `brother tn850 toner`, `asus x55c charger`, or `iphone 11 pro leather case`. The form retains the query when you switch modes and search again.
+
+Install the model dependencies with `python -m pip install -r requirements-benchmark.txt`. The first startup downloads the pinned models, caches development product embeddings, and warms up the rankers before opening the server. Later runs reuse compatible embeddings. The demo reads the frozen RRF constant and shortlist size from `reports/development-tuning/summary.json`. Its hybrid mode fuses up to 100 products from each retrieval method. The two reranked modes show rank positions because shortlist scores and first-stage scores use different scales.
+
+Use `demo --bm25-only` to run with just DuckDB. Use `--data-dir` before the subcommand to point to another prepared-data folder or `demo --port 8001` to change the port. The demo timing is for catalog ranking on the local machine. The held-out benchmark times ranking within supplied judged candidate pools.
 
 The baseline command builds one index from the distinct products in both prepared samples and ranks all supplied candidates for the 250 development queries. The command measures query preprocessing, scoring, sorting, and ranked-list construction. Index load and build time are reported separately. The development command reads no judgments and runs no held-out queries. To export rankings, run `python -m product_search baseline --output data/development-rankings.jsonl` with a new output path. Each JSONL record contains a query ID, query text, ranking time, and ordered product IDs and scores.
 
@@ -121,7 +126,7 @@ for pool in load_query_pools(prepared / "development.parquet"):
     # Each result has product_id and score. The list is already ranked.
 ```
 
-The shared index uses positive Okapi IDF, `k1=1.5`, and `b=0.75`. It tokenizes query and product text consistently, retaining model codes such as `HP67` and `SM-G991B`, and numeric specifications such as `2.5mm`. Candidate ranking includes products with score zero and breaks ties by product ID. The demo builds its own development-catalog index and returns matching products only.
+The shared index uses positive Okapi IDF, `k1=1.5`, and `b=0.75`. It tokenizes query and product text consistently, retaining model codes such as `HP67` and `SM-G991B`, and numeric specifications such as `2.5mm`. Candidate ranking includes products with score zero and breaks ties by product ID. The demo builds its own development-catalog index, and its BM25 mode returns lexical matches.
 
 ### Read a BM25 baseline export
 
