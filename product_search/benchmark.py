@@ -6,8 +6,7 @@ from time import perf_counter
 
 import duckdb
 from huggingface_hub import snapshot_download
-from sentence_transformers import SentenceTransformer
-
+from sentence_transformers import SentenceTransformer, CrossEncoder
 from .bm25 import BM25Index
 from .dense import DenseIndex
 from .hybrid import reciprocal_rank_fusion
@@ -243,6 +242,55 @@ def run_hybrid_benchmark(data_dir, split="development", k=10, c=60):
     )
 
 
+def run_bm25_rerank_benchmark(data_dir, split="development", k=10):
+    """Evaluate BM25 with cross-encoder reranking."""
+
+    data_dir = Path(data_dir)
+    dataset_path = data_dir / f"{split}.parquet"
+
+    index = build_benchmark_index(data_dir)
+
+    # Load the cross-encoder model
+    start = perf_counter()
+
+    model = CrossEncoder(
+        "cross-encoder/ms-marco-MiniLM-L6-v2",
+        revision="233902d25c440f23af6f7d6e94d2946bac0bee0a",
+        device="cpu",
+        cache_folder=str(data_dir.parent / "model-cache"),
+        model_kwargs={"disable_mmap": True}
+    )
+
+    model_ms = (perf_counter() - start) * 1000
+
+    print("Cross-encoder preparation:", round(model_ms, 3), "ms")
+    print("Shortlist size:", k)
+
+    queries = load_query_pools(dataset_path)
+    judgments = load_judgments(dataset_path)
+
+    # Rank candidates with BM25, then rerank the shortlist
+    def bm25_rerank(query, candidate_ids):
+        ranking = index.rank_candidates(query, candidate_ids)
+
+        return rerank_shortlist(
+            query,
+            ranking,
+            index.product,
+            model,
+            k=k,
+            batch_size=3
+        )
+
+    return run_benchmark(
+        bm25_rerank,
+        "BM25 + Reranking",
+        queries,
+        judgments,
+        k
+    )
+
+
 def summarize_results(results):
     """ this will help calculate average relevance metrics and latency."""
 
@@ -342,16 +390,15 @@ def test_single_query():
 
 if __name__ == "__main__":
 
-    results = run_hybrid_benchmark(
+    results = run_bm25_rerank_benchmark(
         "data/prepared",
         split="development",
-        k=10,
-        c=60
+        k=10
     )
 
     summary = summarize_results(results)
 
-    print("\nHybrid Development Benchmark")
+    print("\nBM25 + Reranking Development Benchmark")
     print("-" * 40)
 
     for metric, value in summary.items():
@@ -362,5 +409,5 @@ if __name__ == "__main__":
 
     save_results(
         results,
-        "results/hybrid_development.csv"
+        "results/bm25_rerank_development.csv"
     )
