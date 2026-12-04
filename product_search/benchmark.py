@@ -133,6 +133,59 @@ def run_bm25_benchmark(data_dir, split="development", k=10):
     )
 
 
+def run_dense_benchmark(data_dir, split="development", k=10):
+    """here we will prepare dense ranking and run the benchmark."""
+
+    data_dir = Path(data_dir)
+    dataset_path = data_dir / f"{split}.parquet"
+
+    products = load_products(
+        data_dir / "development.parquet",
+        data_dir / "evaluation.parquet"
+    )
+
+    # Load the pretrained sentence transformer
+    start = perf_counter()
+
+    checkpoint = snapshot_download(
+        MODEL,
+        revision=REVISION
+    )
+
+    model = SentenceTransformer(checkpoint, device="cpu")
+
+    model_ms = (perf_counter() - start) * 1000
+
+    # Build or load cached product embeddings
+    start = perf_counter()
+
+    index = DenseIndex(
+        model,
+        products,
+        batch_size=16,
+        cache_dir=data_dir.parent / "embedding-cache",
+        model_key=f"{MODEL}@{REVISION}"
+    )
+
+    index_ms = (perf_counter() - start) * 1000
+
+    queries = load_query_pools(dataset_path)
+    judgments = load_judgments(dataset_path)
+
+    print("Model preparation time:", round(model_ms, 3), "ms")
+    print("Embedding preparation time:", round(index_ms, 3), "ms")
+    print("Embedding cache hit:", index.cache_hit)
+    print("Product encoding time:", index.encoding_seconds, "seconds")
+
+    return run_benchmark(
+        index.rank_candidates,
+        "Dense",
+        queries,
+        judgments,
+        k
+    )
+
+
 
 def summarize_results(results):
     """ this will help calculate average relevance metrics and latency."""
@@ -233,7 +286,7 @@ def test_single_query():
 
 if __name__ == "__main__":
 
-    results = run_bm25_benchmark(
+    results = run_dense_benchmark(
         "data/prepared",
         split="development",
         k=10
@@ -241,7 +294,7 @@ if __name__ == "__main__":
 
     summary = summarize_results(results)
 
-    print("\nBM25 Development Benchmark")
+    print("\nDense Development Benchmark")
     print("-" * 40)
 
     for metric, value in summary.items():
@@ -252,7 +305,5 @@ if __name__ == "__main__":
 
     save_results(
         results,
-        "results/bm25_development.csv"
+        "results/dense_development.csv"
     )
-
-
