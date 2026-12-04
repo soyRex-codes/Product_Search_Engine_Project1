@@ -1,4 +1,5 @@
 import csv
+import json
 from math import ceil
 from pathlib import Path
 from statistics import mean, median
@@ -43,28 +44,27 @@ def load_judgments(path):
 
     return judgments
 
-
 def evaluate_ranking(ranking, judgments, k=10):
-    """this function calculates relevance metrics for a ranked list of products."""
+    
+    product_ids = [
+        product.product_id for product in ranking
+    ]
 
-    product_ids = [product.product_id for product in ranking]
-
-    # Make sure every candidate appears exactly once
     if len(product_ids) != len(judgments) or set(product_ids) != set(judgments):
         raise ValueError("Ranking does not match the candidate pool")
 
-    # Get the relevance labels in ranking order
-    labels = [judgments[product_id] for product_id in product_ids]
+    labels = [
+        judgments[product_id] for product_id in product_ids
+    ]
 
     return {
         "ndcg_at_10": ndcg(labels, k=10),
         "precision_at_5": precision_at_k(labels, k=5),
+        "recall_at_10": recall_at_k(labels, k=10),
         "recall_at_k": recall_at_k(labels, k=k)
     }
 
-
 def run_benchmark(ranker, method, queries, judgments, k=10):
-    """Evaluate a ranking method on the supplied queries."""
 
     results = []
 
@@ -74,23 +74,41 @@ def run_benchmark(ranker, method, queries, judgments, k=10):
 
     for query in queries:
 
-        # Measure ranking time
+        # Measure ranking latency
         start = perf_counter()
 
-        ranking = ranker(query.query, query.candidate_ids)
+        ranking = ranker(
+            query.query,
+            query.candidate_ids
+        )
 
         elapsed_ms = (perf_counter() - start) * 1000
 
         query_judgments = judgments[query.query_id]
 
         metrics = evaluate_ranking(
-            ranking, query_judgments, k
+            ranking,
+            query_judgments,
+            k
         )
 
-        total_exact = list(query_judgments.values()).count("E")
+        total_exact = list(
+            query_judgments.values()
+        ).count("E")
+        
+        # Preserve the final ranking for error analysis
+        ranked_ids = [
+            product.product_id for product in ranking
+        ]
 
+        ranked_labels = [
+        query_judgments[product_id]
+            for product_id in ranked_ids
+        ]
+
+        
         results.append({
-            "method": method,
+             "method": method,
             "query_id": query.query_id,
             "query": query.query,
             "candidate_count": len(query.candidate_ids),
@@ -98,11 +116,15 @@ def run_benchmark(ranker, method, queries, judgments, k=10):
             "shortlist_k": k,
             "ndcg_at_10": metrics["ndcg_at_10"],
             "precision_at_5": metrics["precision_at_5"],
+            "recall_at_10": metrics["recall_at_10"],
             "recall_at_k": metrics["recall_at_k"],
-            "latency_ms": elapsed_ms
+            "latency_ms": elapsed_ms,
+            "ranked_product_ids": json.dumps(ranked_ids),
+           "ranked_labels": json.dumps(ranked_labels)
         })
 
     return results
+
 
 
 def run_bm25_benchmark(data_dir, split="development", k=10):
@@ -377,9 +399,8 @@ def run_hybrid_rerank_benchmark(data_dir, split="development", k=10, c=60):
         k
     )
 
-def summarize_results(results):
-    """ this will help calculate average relevance metrics and latency."""
 
+def summarize_results(results):
     if not results:
         raise ValueError("No benchmark results available")
 
@@ -387,8 +408,14 @@ def summarize_results(results):
         result["latency_ms"] for result in results
     )
 
-    # Exclude queries without exact matches from average recall
-    recall_scores = [
+    # Exclude queries with no exact products from recall
+    recall_10 = [
+        result["recall_at_10"]
+        for result in results
+        if result["total_exact"] > 0
+    ]
+
+    recall_k = [
         result["recall_at_k"]
         for result in results
         if result["total_exact"] > 0
@@ -405,8 +432,9 @@ def summarize_results(results):
             result["precision_at_5"] for result in results
         ),
 
-        "mean_recall_at_k": mean(recall_scores)
-        if recall_scores else None,
+        "mean_recall_at_10": mean(recall_10) if recall_10 else None,
+
+        "mean_recall_at_k": mean(recall_k) if recall_k else None,
 
         "median_latency_ms": median(latencies),
 
@@ -414,6 +442,7 @@ def summarize_results(results):
             ceil(len(latencies) * 0.95) - 1
         ]
     }
+
 
 
 def save_results(results, output_path):
@@ -534,6 +563,78 @@ def tune_fusion_constant(data_dir):
 
 
 
+def tune_shortlist_size(data_dir, c=1):
+    """Compare reranking shortlist sizes on development queries."""
+
+    tuning_results = []
+
+    for method in ["BM25", "Hybrid"]:
+
+        for k in [10, 20]:
+
+            print(f"\nTesting {method} + Reranking, K = {k}")
+
+            if method == "BM25":
+
+                results = run_bm25_rerank_benchmark(
+                    data_dir,
+                    split="development",
+                    k=k
+                )
+
+            else:
+
+                results = run_hybrid_rerank_benchmark(
+                    data_dir,
+                    split="development",
+                    k=k,
+                    c=c
+                )
+
+            summary = summarize_results(results)
+
+            summary["method"] = method
+            summary["shortlist_k"] = k
+            summary["fusion_constant"] = (
+                c if method == "Hybrid" else None
+            )
+
+            tuning_results.append(summary)
+
+            for metric, value in summary.items():
+                if isinstance(value, float):
+                    print(metric, ":", round(value, 6))
+                else:
+                    print(metric, ":", value)
+
+            save_results(
+                results,
+                f"results/tuning/{method.lower()}_rerank_k{k}.csv"
+            )
+
+    print("\nShortlist Size Comparison")
+    print("-" * 50)
+
+    for result in tuning_results:
+
+        print(
+            result["method"],
+            "| K =", result["shortlist_k"],
+            "| nDCG@10 =", round(result["mean_ndcg_at_10"], 6),
+            "| P50 =", round(result["median_latency_ms"], 3),
+            "ms"
+        )
+
+    save_results(
+        tuning_results,
+        "results/shortlist_tuning.csv"
+    )
+
+    return tuning_results
+
 if __name__ == "__main__":
-    
-    tune_fusion_constant("data/prepared")
+
+    tune_shortlist_size(
+        "data/prepared",
+        c=1
+    )
