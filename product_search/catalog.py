@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """Search the project catalog and export ranked product IDs for each query."""
 
 import argparse

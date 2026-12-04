@@ -1,6 +1,50 @@
 # Product Search Engine Project
 
-This README explains how the ESCI data pipeline, shared BM25 baseline, and local catalog demo fit together. It also gives setup commands and the ranking format for Parts B and C.
+## Start here
+
+The project compares five product rankers on the same judged products for each query.
+To inspect the completed experiment immediately, open
+[quality and latency](reports/held-out-evaluation/quality_latency.png),
+[paired comparisons](reports/held-out-evaluation/paired_differences.png), or
+[the numeric summary](reports/held-out-evaluation/summary.json).
+
+To run the code, extract the submission ZIP and open a terminal in the folder
+containing this README. These commands use macOS/Linux and Python 3.14.6
+(the version used for the reported results). On Windows, activate the environment
+with `.venv\Scripts\activate` in Command Prompt.
+
+**1. Set up Python and prepare the data.** The initial run needs internet access
+for the ESCI files and the two Hugging Face models.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-data.txt sentence-transformers==6.3.0
+python scripts/download_esci.py
+python scripts/validate_esci.py
+python scripts/verify_prepared.py
+```
+
+**2. Choose what to run.** Each command starts in the same project folder.
+
+| Goal | Command | What to look for |
+|---|---|---|
+| Try the interactive BM25 catalog demo | `python -m product_search demo` | Open http://127.0.0.1:8000/ in a browser. Stop the demo with Ctrl+C. |
+| Check the benchmark setup | `python -m product_search.tune --limit 2 --output data/setup-check` | A two-query summary after the models load and product vectors are prepared. |
+| Repeat development tuning | `python -m product_search.tune --output data/dev-run` | Settings and timings for 250 development queries. |
+| Reproduce the final comparison | `python -m product_search.evaluate --output data/test-run` | Five rankings per test query in `queries.jsonl`, plus `summary.json`. |
+
+Use a new output folder for each run. The final comparison reads the submitted
+development settings (`c=10`, `K=20`). The demo searches a catalog freely.
+The reported relevance metrics use each query’s supplied judged candidates.
+
+**3. Recreate the submitted figures (optional).** The plotting script reads the
+saved summary in `reports/held-out-evaluation/` and writes PDF and PNG figures there.
+
+```bash
+python -m pip install matplotlib==3.11.0
+python scripts/plot_evaluation.py
+```
 
 ## Repository guide
 
@@ -79,11 +123,11 @@ for pool in load_query_pools(prepared / "development.parquet"):
 
 The shared index uses positive Okapi IDF, `k1=1.5`, and `b=0.75`. It tokenizes query and product text consistently, retaining model codes such as `HP67` and `SM-G991B`, and numeric specifications such as `2.5mm`. Candidate ranking includes products with score zero and breaks ties by product ID. The demo builds its own development-catalog index and returns matching products only.
 
-### Team handoff
+### Read a BM25 baseline export
 
-- **Ranking format.** The current export is JSONL with one line per `query_id`. `ranking` is in rank order, with the first entry at rank 1. An example record is shown below. Parts B and C can use this structure to compare configurations and join results to judgments by query and product ID.
-- **Prepared inputs.** Use `data/prepared/development.parquet` for the 250 development queries and `data/prepared/evaluation.parquet` for the 1,000 held-out queries. `product_text` supplies the text for all rankers. Keep `esci_label` in the evaluator. Use `build_benchmark_index()` to derive BM25 collection statistics from both files.
-- **Benchmark machine.** The team still needs to agree on one machine for the five-config comparison. Record its OS, hardware, model device, and batching settings with the results. Time each configuration after warm-up, one query at a time, with offline preparation timed separately.
+Each line in the baseline JSONL file represents one query. In the example below,
+`example-a` ranked first. To look up its human relevance label, match both
+`query_id` and `product_id` in the prepared data.
 
 ```json
 {"query_id":42,"query":"hp67 cartridge","elapsed_ms":0.023,"ranking":[{"product_id":"example-a","score":4.2},{"product_id":"example-b","score":0.0}]}
@@ -144,3 +188,56 @@ order. In Variable Explorer, open `candidate_table` for the 16 judged products,
 `ranking_table` to compare BM25, dense, and hybrid ranks, and `catalog_table`
 to see the full-catalog hybrid results for the same query. To print the
 walkthrough in Terminal, run `python scripts/inspect_search.py`.
+
+## Tune the rankers on development queries
+
+From the repository root, activate the project environment, prepare the two
+Parquet files, and install the sentence-transformers version listed above.
+Start with a two-query check. Each command needs a new output directory.
+
+```bash
+python -m product_search.tune --limit 2 --output data/tuning-smoke
+python -m product_search.tune --output reports/development-repeat
+```
+
+The full run evaluates all 250 development queries against their supplied
+candidates. Both splits supply product text for the shared catalog. Only the
+development file supplies queries and judgments. The runner uses Girishya's
+metric functions and judgment loader from benchmark commit `921b2b0`.
+
+First, it compares BM25, dense, and hybrid with fusion constants 10, 30, and
+60. It picks the constant with the highest mean hybrid nDCG@10, breaking a
+tie by median latency. Then it uses the same cross-encoder to rerank BM25 and
+hybrid with K=10 and K=20. To choose one common K, it averages mean nDCG@10
+over the two reranked systems at each depth. Among depths within 0.005 of the
+best average, it chooses the lower average median latency. This tolerance is
+a tuning choice. It does not measure statistical significance.
+
+Open `summary.json` for the settings, mean relevance metrics, median and p95
+query times, and separate results for pools larger than 10 and 20. Each line
+of `queries.jsonl` contains one query and configuration, with the full ranking,
+initial ranking, latency, and metrics. Shortlist recall uses the initial ranking.
+Queries with zero Exact judgments are excluded from recall and counted separately.
+
+The runner warms up each configuration, then times one query at a time on CPU.
+The timer includes all ranking stages. Model loading, index construction, reading
+the embedding cache, evaluation, and writing files happen outside the timer.
+Product encoding time is zero on a cache hit. The two-query check uses the same
+code, but only the full development run should be used to select settings.
+
+## Run the held-out comparison
+
+From the project root with the project environment active, run:
+
+```bash
+python -m product_search.evaluate --output reports/held-out-evaluation
+```
+
+Use a new output folder for each run. The runner reads the frozen settings
+from `reports/development-tuning/summary.json`, warms up on a development
+query, and measures five systems on all 1,000 evaluation queries. It prints
+progress every 25 queries. The final `summary.json` includes results for all
+queries and for pools larger than K. The paired 95% intervals use 10,000
+bootstrap samples of query IDs. A positive difference favors the named system
+over its baseline. The 5,000 lines in `queries.jsonl` contain the rankings,
+metrics, and response times behind those summaries.

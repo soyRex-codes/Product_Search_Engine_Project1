@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """esci.py adapts the prepared ESCI Parquet files for the rankers.
 
 It loads distinct product records for the index and groups candidate IDs by

@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """test_bm25.py checks tokenization and scoring on small hand-built catalogs.
 
 The tests cover model identifiers, the BM25 formula, candidate filtering,

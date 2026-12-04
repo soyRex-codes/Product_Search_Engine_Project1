@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 # %% 1. Open the development data for one query
 """Run the cells in order in Spyder. Each cell leaves its results in Variable Explorer."""
 
