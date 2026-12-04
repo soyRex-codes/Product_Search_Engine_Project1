@@ -645,9 +645,36 @@ def tune_shortlist_size(data_dir, c=1):
 
     return tuning_results
 
+
 if __name__ == "__main__":
 
-    tune_shortlist_size(
+    results = run_hybrid_benchmark(
         "data/prepared",
+        split="development",
+        k=20,
         c=1
+    )
+
+    print("\nFull Development Results")
+    print("-" * 40)
+
+    summary = summarize_results(results)
+
+    for metric, value in summary.items():
+        print(metric, ":", value)
+
+    print("\nQueries with more than 20 candidates")
+    print("-" * 40)
+
+    subset_summary = summarize_subset(results, k=20)
+
+    if subset_summary:
+        for metric, value in subset_summary.items():
+            print(metric, ":", value)
+    else:
+        print("No queries in this subset")
+
+    save_results(
+        results,
+        "results/hybrid_development_verified.csv"
     )
