@@ -152,6 +152,27 @@ def summarize_results(results):
     }
 
 
+def save_results(results, output_path):
+    """here i will be able to save individual query results to a CSV file."""
+
+    if not results:
+        raise ValueError("No results to save")
+
+    output_path = Path(output_path)
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with output_path.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(
+            file, fieldnames=results[0].keys()
+        )
+
+        writer.writeheader()
+        writer.writerows(results)
+
+    print("Results saved to:", output_path)
+
+
 def test_single_query():
     """this function evaluates BM25 on the first development query."""
 
