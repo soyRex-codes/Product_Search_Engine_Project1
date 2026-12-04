@@ -10,6 +10,14 @@ import duckdb
 from .esci import build_benchmark_index, load_query_pools
 from .metrics import ndcg, precision_at_k, recall_at_k
 
+
+from huggingface_hub import snapshot_download
+from sentence_transformers import SentenceTransformer
+
+from .dense import DenseIndex
+from .esci import load_products
+from .catalog import MODEL, REVISION
+
 def load_judgments(path):
     """I am loading relevance labels for each query and product. at this point there is no need for any additional processing or filtering of the data.
     I am simply loading the data as is and returning it as a dictionary of dictionaries, where the outer dictionary is keyed by query_id and
