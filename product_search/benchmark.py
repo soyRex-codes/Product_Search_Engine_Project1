@@ -57,6 +57,61 @@ def evaluate_ranking(ranking, judgments, k=10):
     }
 
 
+def run_bm25_benchmark(data_dir, split="development", k=10):
+    """Evaluate BM25 on the selected dataset."""
+
+    data_dir = Path(data_dir)
+    dataset_path = data_dir / f"{split}.parquet"
+
+    # Build the shared BM25 index
+    start = perf_counter()
+    index = build_benchmark_index(data_dir)
+    index_ms = (perf_counter() - start) * 1000
+
+    queries = load_query_pools(dataset_path)
+    judgments = load_judgments(dataset_path)
+
+    results = []
+
+    # Warm up the ranker before measuring latency
+    for query in queries[:5]:
+        index.rank_candidates(query.query, query.candidate_ids)
+
+    for query in queries:
+
+        # Measure ranking time
+        start = perf_counter()
+
+        ranking = index.rank_candidates(
+            query.query, query.candidate_ids
+        )
+
+        elapsed_ms = (perf_counter() - start) * 1000
+
+        query_judgments = judgments[query.query_id]
+
+        # Calculate relevance metrics
+        metrics = evaluate_ranking(ranking, query_judgments, k)
+
+        total_exact = list(query_judgments.values()).count("E")
+
+        results.append({
+            "method": "BM25",
+            "query_id": query.query_id,
+            "query": query.query,
+            "candidate_count": len(query.candidate_ids),
+            "total_exact": total_exact,
+            "shortlist_k": k,
+            "ndcg_at_10": metrics["ndcg_at_10"],
+            "precision_at_5": metrics["precision_at_5"],
+            "recall_at_k": metrics["recall_at_k"],
+            "latency_ms": elapsed_ms
+        })
+
+    print("Index preparation time:", round(index_ms, 3), "ms")
+
+    return results
+
 
 def test_single_query():
     """this function evaluates BM25 on the first development query."""
