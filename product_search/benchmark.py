@@ -1,4 +1,3 @@
-
 import csv
 from math import ceil
 from pathlib import Path
@@ -6,20 +5,15 @@ from statistics import mean, median
 from time import perf_counter
 
 import duckdb
-
-from .esci import build_benchmark_index, load_query_pools
-from .metrics import ndcg, precision_at_k, recall_at_k
-
-
 from huggingface_hub import snapshot_download
 from sentence_transformers import SentenceTransformer
 
-from .dense import DenseIndex
-from .esci import load_products
-from .catalog import MODEL, REVISION
-
 from .bm25 import BM25Index
-from .hybrid import reciprocal_rank_fusions
+from .dense import DenseIndex
+from .hybrid import reciprocal_rank_fusion
+from .catalog import MODEL, REVISION
+from .esci import build_benchmark_index, load_query_pools, load_products
+from .metrics import ndcg, precision_at_k, recall_at_k
 
 def load_judgments(path):
     """I am loading relevance labels for each query and product. at this point there is no need for any additional processing or filtering of the data.
@@ -348,15 +342,16 @@ def test_single_query():
 
 if __name__ == "__main__":
 
-    results = run_dense_benchmark(
+    results = run_hybrid_benchmark(
         "data/prepared",
         split="development",
-        k=10
+        k=10,
+        c=60
     )
 
     summary = summarize_results(results)
 
-    print("\nDense Development Benchmark")
+    print("\nHybrid Development Benchmark")
     print("-" * 40)
 
     for metric, value in summary.items():
@@ -367,5 +362,5 @@ if __name__ == "__main__":
 
     save_results(
         results,
-        "results/dense_development.csv"
+        "results/hybrid_development.csv"
     )
