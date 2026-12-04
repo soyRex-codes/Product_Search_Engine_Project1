@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """download_esci.py fetches and verifies the pinned upstream ESCI files.
 
 It writes the raw Parquet files, query-source CSV, and provenance manifest

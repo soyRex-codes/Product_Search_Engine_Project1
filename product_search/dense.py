@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """Rank supplied candidates or search the project catalog using text embeddings.
 
 Build the index once from the products you want to search. Each query then

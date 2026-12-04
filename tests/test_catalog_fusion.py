@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """Check reciprocal rank fusion when searches return different products."""
 
 import unittest

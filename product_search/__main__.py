@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """__main__.py handles the python -m product_search commands.
 
 The baseline builds the shared index, measures development rankings, and

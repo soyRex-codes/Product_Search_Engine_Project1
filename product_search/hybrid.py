@@ -1,3 +1,4 @@
+# CSC734 team: Rajkumar Kushwaha, Shahbano Waqar, Girishya Guillaume
 """Combine BM25 and dense rankings for judged pools or full-catalog retrieval."""
 
 from math import isfinite
