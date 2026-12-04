@@ -293,6 +293,90 @@ def run_bm25_rerank_benchmark(data_dir, split="development", k=10):
     )
 
 
+
+def run_hybrid_rerank_benchmark(data_dir, split="development", k=10, c=60):
+    """this will calculate hybrid ranking with cross-encoder reranking."""
+
+    data_dir = Path(data_dir)
+    dataset_path = data_dir / f"{split}.parquet"
+
+    products = load_products(
+        data_dir / "development.parquet",
+        data_dir / "evaluation.parquet"
+    )
+
+    # Build the BM25 index
+    bm25_index = BM25Index(products)
+
+    # Load the dense ranking model
+    checkpoint = snapshot_download(
+        MODEL,
+        revision=REVISION
+    )
+
+    encoder = SentenceTransformer(checkpoint, device="cpu")
+
+    dense_index = DenseIndex(
+        encoder,
+        products,
+        batch_size=16,
+        cache_dir=data_dir.parent / "embedding-cache",
+        model_key=f"{MODEL}@{REVISION}"
+    )
+
+    # Load the same cross-encoder used for BM25 reranking
+    start = perf_counter()
+
+    model = CrossEncoder(
+        "cross-encoder/ms-marco-MiniLM-L6-v2",
+        revision="233902d25c440f23af6f7d6e94d2946bac0bee0a",
+        device="cpu",
+        cache_folder=str(data_dir.parent / "model-cache"),
+        model_kwargs={"disable_mmap": True}
+    )
+
+    model_ms = (perf_counter() - start) * 1000
+
+    print("Embedding cache hit:", dense_index.cache_hit)
+    print("Cross-encoder preparation:", round(model_ms, 3), "ms")
+    print("RRF constant:", c)
+    print("Shortlist size:", k)
+
+    queries = load_query_pools(dataset_path)
+    judgments = load_judgments(dataset_path)
+
+    # Combine BM25 and dense rankings, then rerank
+    def hybrid_rerank(query, candidate_ids):
+
+        bm25_ranking = bm25_index.rank_candidates(
+            query, candidate_ids
+        )
+
+        dense_ranking = dense_index.rank_candidates(
+            query, candidate_ids
+        )
+
+        hybrid_ranking = reciprocal_rank_fusion(
+            bm25_ranking, dense_ranking, c
+        )
+
+        return rerank_shortlist(
+            query,
+            hybrid_ranking,
+            bm25_index.product,
+            model,
+            k=k,
+            batch_size=3
+        )
+
+    return run_benchmark(
+        hybrid_rerank,
+        "Hybrid + Reranking",
+        queries,
+        judgments,
+        k
+    )
+
 def summarize_results(results):
     """ this will help calculate average relevance metrics and latency."""
 
@@ -390,17 +474,20 @@ def test_single_query():
     for metric, value in results.items():
         print(metric, ":", round(value, 4))
 
+
+
 if __name__ == "__main__":
 
-    results = run_bm25_rerank_benchmark(
+    results = run_hybrid_rerank_benchmark(
         "data/prepared",
         split="development",
-        k=10
+        k=10,
+        c=60
     )
 
     summary = summarize_results(results)
 
-    print("\nBM25 + Reranking Development Benchmark")
+    print("\nHybrid + Reranking Development Benchmark")
     print("-" * 40)
 
     for metric, value in summary.items():
@@ -411,5 +498,5 @@ if __name__ == "__main__":
 
     save_results(
         results,
-        "results/bm25_rerank_development.csv"
+        "results/hybrid_rerank_development.csv"
     )
