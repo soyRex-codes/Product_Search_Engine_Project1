@@ -57,46 +57,34 @@ def evaluate_ranking(ranking, judgments, k=10):
     }
 
 
-def run_bm25_benchmark(data_dir, split="development", k=10):
-    """Evaluate BM25 on the selected dataset."""
-
-    data_dir = Path(data_dir)
-    dataset_path = data_dir / f"{split}.parquet"
-
-    # Build the shared BM25 index
-    start = perf_counter()
-    index = build_benchmark_index(data_dir)
-    index_ms = (perf_counter() - start) * 1000
-
-    queries = load_query_pools(dataset_path)
-    judgments = load_judgments(dataset_path)
+def run_benchmark(ranker, method, queries, judgments, k=10):
+    """Evaluate a ranking method on the supplied queries."""
 
     results = []
 
-    # Warm up the ranker before measuring latency
+    # Warm up the ranking method
     for query in queries[:5]:
-        index.rank_candidates(query.query, query.candidate_ids)
+        ranker(query.query, query.candidate_ids)
 
     for query in queries:
 
         # Measure ranking time
         start = perf_counter()
 
-        ranking = index.rank_candidates(
-            query.query, query.candidate_ids
-        )
+        ranking = ranker(query.query, query.candidate_ids)
 
         elapsed_ms = (perf_counter() - start) * 1000
 
         query_judgments = judgments[query.query_id]
 
-        # Calculate relevance metrics
-        metrics = evaluate_ranking(ranking, query_judgments, k)
+        metrics = evaluate_ranking(
+            ranking, query_judgments, k
+        )
 
         total_exact = list(query_judgments.values()).count("E")
 
         results.append({
-            "method": "BM25",
+            "method": method,
             "query_id": query.query_id,
             "query": query.query,
             "candidate_count": len(query.candidate_ids),
@@ -108,9 +96,34 @@ def run_bm25_benchmark(data_dir, split="development", k=10):
             "latency_ms": elapsed_ms
         })
 
+    return results
+
+
+def run_bm25_benchmark(data_dir, split="development", k=10):
+    """this will prepare BM25 and run the benchmark."""
+
+    data_dir = Path(data_dir)
+    dataset_path = data_dir / f"{split}.parquet"
+
+    start = perf_counter()
+
+    index = build_benchmark_index(data_dir)
+
+    index_ms = (perf_counter() - start) * 1000
+
+    queries = load_query_pools(dataset_path)
+    judgments = load_judgments(dataset_path)
+
     print("Index preparation time:", round(index_ms, 3), "ms")
 
-    return results
+    return run_benchmark(
+        index.rank_candidates,
+        "BM25",
+        queries,
+        judgments,
+        k
+    )
+
 
 
 def summarize_results(results):
